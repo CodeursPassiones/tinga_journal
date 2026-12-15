@@ -6,17 +6,22 @@ namespace Database\Seeders;
 use App\Models\Journal;
 use App\Models\User;
 use Carbon\Carbon;
+use Database\Seeders\Concerns\RefusesProduction;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 use Spatie\Permission\Models\Role;
 
 class DatabaseSeeder extends Seeder
 {
+    use RefusesProduction;
+
     /**
      * Seed the application's database.
      */
     public function run(): void
     {
+        $this->refuseInProduction();
+
         $admin = User::create([
             'firstname' => 'Admin',
             'lastname' => 'Admin',

@@ -2,17 +2,22 @@
 
 namespace Database\Seeders;
 
+use Database\Seeders\Concerns\RefusesProduction;
 use Illuminate\Database\Seeder;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 
 class RoleSeeder extends Seeder
 {
+    use RefusesProduction;
+
     /**
      * Run the database seeds.
      */
     public function run(): void
     {
+        $this->refuseInProduction();
+
         // ensemble des permissins
         $permissions_list = [
             // Article
