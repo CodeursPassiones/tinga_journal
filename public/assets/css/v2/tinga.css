@@ -163,3 +163,17 @@
   .tg-v2 .tg-grid, .tg-v2 .tg-grid-2 { grid-template-columns: 1fr; }
   .tg-v2 .tg-btn { display: block; width: 100%; }
 }
+
+/* Boutons des alertes SweetAlert2 (app-js/modules.js leur donne les classes
+   Bootstrap « btn btn-primary » / « btn btn-danger », absentes du design v2). */
+.tg-v2 .swal2-popup { font-family: inherit; border-radius: var(--tg-radius); }
+.tg-v2 .swal2-actions .btn {
+  display: inline-block; margin: 0 6px; padding: 10px 20px; border: 1px solid transparent;
+  border-radius: var(--tg-radius); font: inherit; font-weight: 600; font-size: 15px; cursor: pointer;
+}
+.tg-v2 .swal2-actions .btn-primary { background: var(--tg-olive); color: #fff; }
+.tg-v2 .swal2-actions .btn-primary:hover { background: var(--tg-olive-hover); }
+.tg-v2 .swal2-actions .btn-danger { background: #a12a1d; color: #fff; }
+.tg-v2 .swal2-actions .btn-danger:hover { background: #7f2117; }
+.tg-v2 .swal2-actions .btn-active-light-primary, .tg-v2 .swal2-actions .btn-light { background: #fff; color: #3d3d3d; border-color: #3d3d3d; }
+.tg-v2 .swal2-actions .btn:focus-visible { outline: 2px solid var(--tg-olive); outline-offset: 2px; }
