@@ -20,7 +20,7 @@
                     <img class="tg-ad-avatar" src="{{ asset($user->profile_picture) }}" alt="" width="44" height="44">
                     <div class="tg-ad-item">
                         <h3 class="model-value">{{ $user->firstname . ' ' . $user->lastname }}</h3>
-                        <small>{{ $user->articles->count() }} articles publiés</small>
+                        <small>{{ $user->articles->count() }} {{ $user->articles->count() > 1 ? 'articles' : 'article' }}</small>
                     </div>
                     <div class="tg-ad-actions">
                         <button type="button" class="tg-btn tg-btn-outline tg-btn-sm" data-toggle="modal"
@@ -41,7 +41,7 @@
         </ul>
     @endif
 
-    {!! $users->withQueryString()->links() !!}
+    {!! $users->withQueryString()->links('v2.partials.pagination') !!}
     @include('v2.pages.admin.user.create')
 @endsection
 @push('js')

@@ -83,11 +83,20 @@ class ProtectionDonneesTest extends TestCase
     {
         putenv('SEED_ADMIN_PASSWORD=mdp-de-test-123');
         $_ENV['SEED_ADMIN_PASSWORD'] = 'mdp-de-test-123';
+        // Un .env local copié de .env.example définit SEED_ADMIN_PASSWORD vide dans $_SERVER,
+        // que env() lit en premier : on le remplace aussi.
+        $avant = $_SERVER['SEED_ADMIN_PASSWORD'] ?? null;
+        $_SERVER['SEED_ADMIN_PASSWORD'] = 'mdp-de-test-123';
         try {
             $this->seed(\Database\Seeders\DatabaseDevSeeder::class);
         } finally {
             putenv('SEED_ADMIN_PASSWORD');
             unset($_ENV['SEED_ADMIN_PASSWORD']);
+            if ($avant === null) {
+                unset($_SERVER['SEED_ADMIN_PASSWORD']);
+            } else {
+                $_SERVER['SEED_ADMIN_PASSWORD'] = $avant;
+            }
         }
         $admin = User::where('email', 'admin@revue-tinga.com')->firstOrFail();
         $this->assertTrue(Hash::check('mdp-de-test-123', $admin->password));

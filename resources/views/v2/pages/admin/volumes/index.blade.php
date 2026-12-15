@@ -43,7 +43,7 @@
         </ul>
     @endif
 
-    {{ $volumes->links() }}
+    {{ $volumes->links('v2.partials.pagination') }}
     @include('v2.pages.admin.volumes.create')
 @endsection
 @push('js')

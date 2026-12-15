@@ -130,3 +130,11 @@
   .tg-v2 .tg-ad-article-body { grid-template-columns: 1fr; }
   .tg-v2 .tg-ad-toolbar .tg-btn, .tg-v2 .tg-ad-actions .tg-btn { display: inline-block; width: auto; }
 }
+
+/* ---- Pagination (même rendu que le site public, #34) ---- */
+.tg-v2 .tg-pagination { margin-top: 30px; }
+.tg-v2 .tg-pagination ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.tg-v2 .tg-pagination a, .tg-v2 .tg-pagination span { min-width: 38px; height: 38px; padding: 0 12px; display: grid; place-items: center; background: var(--tg-blanc); border: 1px solid var(--tg-bordure); color: #333; border-radius: var(--tg-radius); font-weight: 600; font-size: 14px; text-decoration: none; }
+.tg-v2 .tg-pagination a:hover { border-color: var(--tg-olive); color: var(--tg-olive); }
+.tg-v2 .tg-pagination .tg-page-current { background: var(--tg-olive); border-color: var(--tg-olive); color: #fff; }
+.tg-v2 .tg-pagination .tg-page-off { color: var(--tg-gris-clair); background: var(--tg-disabled-bg); }
