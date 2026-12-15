@@ -26,22 +26,22 @@ class WebsiteWebController extends Controller
             $threeLatest = Article::orderBy('publication_date', 'desc')->where('status', '=', 'PUBLISHED')->where('state', '=', 'VALID')->take(7)->get();
             $latestArticles = Article::orderBy('publication_date', 'desc')->where('status', '=', 'PUBLISHED')->where('state', '=', 'VALID')->take(25)->get()->chunk(6);
 
-            return view('pages.web.home.index', compact('lastArticle', 'latestIssues', 'threeLatest', 'latestArticles'));
+            return view(tg_view('pages.web.home.index'), compact('lastArticle', 'latestIssues', 'threeLatest', 'latestArticles'));
         } catch (\Throwable $th) {
             // dd($th->getMessage());
 
-            return response()->view('errors.404', [], 404);
+            return response()->view(tg_view('errors.404'), [], 404);
         }
     }
 
     public function aboutUs()
     {
         try {
-            return view('pages.web.about.index');
+            return view(tg_view('pages.web.about.index'));
         } catch (\Throwable $th) {
             // dd($th->getMessage());
 
-            return response()->view('errors.404', [], 404);
+            return response()->view(tg_view('errors.404'), [], 404);
         }
     }
 }

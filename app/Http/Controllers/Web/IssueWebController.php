@@ -23,11 +23,11 @@ class IssueWebController extends Controller
                 return $decade;
             });
 
-            return view('pages.web.issues.volumes', compact('result'));
+            return view(tg_view('pages.web.issues.volumes'), compact('result'));
         } catch (\Throwable $th) {
             // dd($th->getMessage());
 
-            return response()->view('errors.500', [], 500);
+            return response()->view(tg_view('errors.500'), [], 500);
         }
     }
 
@@ -40,7 +40,7 @@ class IssueWebController extends Controller
                 $query->orderBy('publication_date', 'asc');
             }])->find($volume_id);
             if (!$volume) {
-                return response()->view('errors.404', [], 404);
+                return response()->view(tg_view('errors.404'), [], 404);
             }
             // Regrouper les issues par mois (avec mois en lettres)
             $result = $volume->issues->groupBy(function ($issue) {
@@ -48,13 +48,13 @@ class IssueWebController extends Controller
                 return Carbon::parse($issue->publication_date)->translatedFormat('F Y');
             });
 
-            return view('pages.web.issues.index', compact('result', 'volume'));
+            return view(tg_view('pages.web.issues.index'), compact('result', 'volume'));
         } catch (\Throwable $th) {
             // Afficher l'erreur en mode débogage
             // dd($th->getMessage());
 
             // Retourner une vue d'erreur si nécessaire
-            return response()->view('errors.500', [], 500);
+            return response()->view(tg_view('errors.500'), [], 500);
         }
     }
 }

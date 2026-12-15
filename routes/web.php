@@ -32,17 +32,17 @@ Route::prefix('/web')->group(function () {
      * Instructions
      */
     Route::prefix('/instructions')->group(function () {
-        Route::get('/rapporteurs', function () { return view('pages.web.normes.rapporteurs'); })->name('web.instructions.rapporteurs');
+        Route::get('/rapporteurs', function () { return view(tg_view('pages.web.normes.rapporteurs')); })->name('web.instructions.rapporteurs');
 
-        Route::get('/normes', function () { return view('pages.web.normes.index'); })->name('web.instructions.normes');
+        Route::get('/normes', function () { return view(tg_view('pages.web.normes.index')); })->name('web.instructions.normes');
     });
     /*
      * Administration
      */
     Route::prefix('/administration')->group(function () {
-        Route::get('/redaction', function () { return view('pages.web.normes.redaction'); })->name('web.administration.redaction');
-        Route::get('/gestion', function () {return view('pages.web.normes.gestion'); })->name('web.administration.gestion');
-        Route::get('/scientifique', function () {return view('pages.web.normes.scientifique'); })->name('web.administration.scientifique');
+        Route::get('/redaction', function () { return view(tg_view('pages.web.normes.redaction')); })->name('web.administration.redaction');
+        Route::get('/gestion', function () {return view(tg_view('pages.web.normes.gestion')); })->name('web.administration.gestion');
+        Route::get('/scientifique', function () {return view(tg_view('pages.web.normes.scientifique')); })->name('web.administration.scientifique');
         Route::get('/about', [WebsiteWebController::class, 'aboutUs'])->name('web.administration.about');
     });
     /*
