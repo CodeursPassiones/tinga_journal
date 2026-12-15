@@ -189,7 +189,8 @@
 .tg-v2 .tg-hidebtn { font-size: 13px; }
 
 /* ---- Pages de texte ---- */
-.tg-v2 .tg-prose { max-width: 78ch; }
+.tg-v2 .tg-prose { max-width: 78ch; overflow-wrap: anywhere; }
+.tg-v2 .tg-prose table { display: block; max-width: 100%; overflow-x: auto; }
 .tg-v2 .tg-prose h2 { font-size: 22px; margin: 34px 0 12px; padding-bottom: 8px; border-bottom: 1px solid var(--tg-or); }
 .tg-v2 .tg-prose h2:first-child { margin-top: 0; }
 .tg-v2 .tg-prose h3 { font-size: 18px; margin: 22px 0 8px; }
