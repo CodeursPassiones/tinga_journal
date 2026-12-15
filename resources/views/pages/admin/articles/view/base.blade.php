@@ -16,10 +16,10 @@
             <div class="row">
                 <div class="col-12 col-sm-12 col-md-12 col-lg-12">
                     <div class="sj-innerbannercontent">
-                        <h1>Créer un article dans le numéro {{ $issue->title }} ( @formatDateOnly($issue->publication_date))</h1>
+                        <h1>{{ $article->wasRecentlyCreated ? 'Créer' : 'Modifier' }} un article dans le numéro {{ $issue->title }} ( @formatDateOnly($issue->publication_date))</h1>
                         <ol class="sj-breadcrumb">
                             <li><a href="#">Accueil</a></li>
-                            <li><a href="#">Article/Créer</a></li>
+                            <li><a href="#">Article/{{ $article->wasRecentlyCreated ? 'Créer' : 'Modifier' }}</a></li>
                         </ol>
                     </div>
                 </div>
