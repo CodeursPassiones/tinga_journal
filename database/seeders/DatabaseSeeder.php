@@ -9,6 +9,7 @@ use Carbon\Carbon;
 use Database\Seeders\Concerns\RefusesProduction;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use Spatie\Permission\Models\Role;
 
 class DatabaseSeeder extends Seeder
@@ -29,7 +30,7 @@ class DatabaseSeeder extends Seeder
             'birthdate' => Carbon::now(),
             'gender' => 'Male',
             'email' => 'admin@revue-tinga.com',
-            'password' => Hash::make('tinga@2024Admin'),
+            'password' => Hash::make($this->motDePasse('admin')),
         ]);
         $maintainer = User::create([
             'firstname' => 'Maintainer',
@@ -38,7 +39,7 @@ class DatabaseSeeder extends Seeder
             'birthdate' => Carbon::now(),
             'gender' => 'Male',
             'email' => 'maintainer@revue-tinga.com',
-            'password' => Hash::make('tinga@2024Maintainer'),
+            'password' => Hash::make($this->motDePasse('maintainer')),
         ]);
 
         $journal = User::create([
@@ -48,7 +49,7 @@ class DatabaseSeeder extends Seeder
             'birthdate' => Carbon::now(),
             'gender' => 'Male',
             'email' => 'journal@revue-tinga.com',
-            'password' => Hash::make('tinga@2024Journal'),
+            'password' => Hash::make($this->motDePasse('journal')),
         ]);
 
         Journal::create([
@@ -66,5 +67,20 @@ class DatabaseSeeder extends Seeder
         $admin->assignRole([$admin_role->id]);
         $maintainer->assignRole([$admin_role->id]);
         $journal->assignRole([$admin_role->id]);
+    }
+
+    /**
+     * Mot de passe d'un compte de démonstration : SEED_ADMIN_PASSWORD si défini,
+     * sinon aléatoire, affiché une seule fois. Jamais de mot de passe en clair dans le code.
+     */
+    private function motDePasse(string $compte): string
+    {
+        $password = env('SEED_ADMIN_PASSWORD');
+        if (empty($password)) {
+            $password = Str::random(20);
+            $this->command?->warn("Mot de passe du compte {$compte} (affiché une seule fois) : {$password}");
+        }
+
+        return $password;
     }
 }
