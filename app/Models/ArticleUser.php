@@ -13,6 +13,8 @@ class ArticleUser extends Model
         'article_id',
         'user_id',
         'role',
+        'order',
+        'affiliation',
     ];
 
     public function user(): BelongsTo

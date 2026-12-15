@@ -47,22 +47,22 @@ class RoleSeeder extends Seeder
 
         // Création des permission
         foreach ($permissions_list as $permission) {
-            Permission::create(['name' => $permission]);
+            Permission::firstOrCreate(['name' => $permission, 'guard_name' => 'web']);
         }
         // Création des roles
-        $author = Role::create(['name' => 'author']);
-        $admin = Role::create(['name' => 'admin']);
-        $reviewer = Role::create(['name' => 'reviewer']);
+        $author = Role::firstOrCreate(['name' => 'author', 'guard_name' => 'web']);
+        $admin = Role::firstOrCreate(['name' => 'admin', 'guard_name' => 'web']);
+        $reviewer = Role::firstOrCreate(['name' => 'reviewer', 'guard_name' => 'web']);
 
-        // Récupération des permissions
-        $all_permissions = Permission::all();
+        // Récupération des permissions (seulement celles de cette liste : les migrations en ajoutent d'autres)
+        $all_permissions = Permission::whereIn('name', $permissions_list)->get();
         $author_permissions = $all_permissions->whereIn('name', $authors_permissions_list);
 
         $reviewer_permissions = $all_permissions->whereIn('name', $reviewers_permissions_list);
 
         // Synchronisation de chque permission aux roles créés
-        $author->syncPermissions($author_permissions);
-        $reviewer->syncPermissions($reviewer_permissions);
-        $admin->syncPermissions($permissions_list);
+        $author->givePermissionTo($author_permissions);
+        $reviewer->givePermissionTo($reviewer_permissions);
+        $admin->givePermissionTo($permissions_list);
     }
 }

@@ -33,9 +33,22 @@ class Article extends Model
         'state',
         'en_abstract',
         'citation',
+        'title_en',
+        'language',
+        'pages',
+        'received_at',
+        'accepted_at',
+        'submission_id',
+        'order_in_issue',
+        'doi_registered_at',
+        'body',
     ];
+
     protected $casts = [
         'publication_date' => 'datetime',
+        'received_at' => 'date',
+        'accepted_at' => 'date',
+        'doi_registered_at' => 'datetime',
     ];
 
     /**
@@ -50,6 +63,11 @@ class Article extends Model
     public function isPublished(): bool
     {
         return $this->status === 'PUBLISHED' && $this->state === 'VALID';
+    }
+
+    public function submission(): BelongsTo
+    {
+        return $this->belongsTo(Submission::class);
     }
 
     public function issue(): BelongsTo
