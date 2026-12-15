@@ -179,3 +179,10 @@ Route::group(['middleware' => 'auth'], function () {
      */
     Route::get('/logout', [AuthController::class, 'logout'])->name('logout');
 });
+
+/*
+ * Page de demo interne de la charte graphique v2 (issue #11) : jamais en production.
+ */
+if (app()->environment('local', 'staging')) {
+    Route::view('/_design/charte', 'v2.demo.charte')->name('design.charte');
+}
