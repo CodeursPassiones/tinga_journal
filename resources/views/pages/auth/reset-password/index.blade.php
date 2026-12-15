@@ -23,7 +23,8 @@
                                         <fieldset>
                                             <div class="form-group">
                                                 <input type="email" name="email" class="form-control"
-                                                    placeholder="email" autocomplete="off">
+                                                    placeholder="email" autocomplete="off"
+                                                    value="{{ old('email', $email ?? '') }}">
                                             </div>
                                             <div class="form-group">
                                                 <input type="password" name="password" class="form-control"

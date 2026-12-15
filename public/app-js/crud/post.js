@@ -19,7 +19,11 @@ let AppModelCreateManager = (function () {
         });
     };
 
-    let addModelCallback = () => {
+    let addModelCallback = (data) => {
+        if (data && data.redirect) {
+            location.href = data.redirect;
+            return;
+        }
         location.reload();
     };
     return {
