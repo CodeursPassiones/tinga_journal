@@ -77,10 +77,10 @@ class RecetteParcoursTest extends TestCase
         $this->assertGuest();
     }
 
-    /** @dataProvider designs */
-    public function test_connexion_refusee_pour_un_auteur(bool $v2): void
+    /** Refonte : l'auteur ne se connecte que si le design v2 est actif (voir RefonteConnexionTest). */
+    public function test_connexion_refusee_pour_un_auteur_design_v1(): void
     {
-        config(['tinga.design_v2' => $v2]);
+        config(['tinga.design_v2' => false]);
         $auteur = $this->user('author', 'auteur@recette.test');
 
         $this->postJson('/login', ['email' => $auteur->email, 'password' => self::MDP])
