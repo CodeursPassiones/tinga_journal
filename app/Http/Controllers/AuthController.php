@@ -6,9 +6,11 @@ use App\Models\User;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
 {
@@ -69,26 +71,37 @@ class AuthController extends Controller
     {
         try {
             $request->validate(['email' => 'required|email']);
-
-            // Envoyer le lien de réinitialisation du mot de passe
-            $status = Password::sendResetLink(
-                $request->only('email')
-            );
-            if ($status === Password::RESET_LINK_SENT) {
-                return response()->json(['message' => __(' Nous vous avons envoyé par email le lien de réinitialisation du mot de passe ! Le lien expirera dans 15 minutes.'), 'ok' => true]);
-            } else {
-                return response()->json(['error' => __('Une erreur est survenue'), 'ok' => true], 422);
-            }
-        } catch (\Exception $e) {
-            return response()->json(['ok' => false, 'message' => 'Une erreur s\'est produite. Veuillez réessayer.']);
-
-            // return response()->json(['ok' => false, 'message' => $e->getMessage()]);
+        } catch (ValidationException $e) {
+            return response()->json(['ok' => false, 'message' => $e->validator->errors()->first('email')]);
         }
+
+        // Réponse volontairement identique que l'adresse existe ou non (ou que l'envoi échoue),
+        // pour ne pas révéler les comptes existants.
+        $neutral = response()->json([
+            'message' => 'Si cette adresse correspond à un compte, un lien de réinitialisation vient d\'être envoyé par e-mail. Il expire dans '.config('auth.passwords.users.expire').' minutes.',
+            'ok' => true,
+        ]);
+
+        try {
+            Password::sendResetLink($request->only('email'));
+        } catch (\Throwable $e) {
+            // Typiquement : transport d'e-mail (MAIL_*) non configuré ou injoignable.
+            report($e); // journalisé (niveau error) par le gestionnaire d'exceptions
+
+            // Le jeton a été créé avant l'envoi : on le supprime, sinon la limitation
+            // (throttle) bloquerait toute nouvelle tentative pendant une minute.
+            DB::table(config('auth.passwords.users.table'))->where('email', $request->input('email'))->delete();
+        }
+
+        return $neutral;
     }
 
     public function resetPass($token)
     {
-        return view(tg_view('pages.auth.reset-password.index'), ['token' => $token]);
+        return view(tg_view('pages.auth.reset-password.index'), [
+            'token' => $token,
+            'email' => (string) request()->query('email', ''),
+        ]);
     }
 
     public function changePassword(Request $request)
@@ -116,18 +129,25 @@ class AuthController extends Controller
             );
 
             if ($status === Password::PASSWORD_RESET) {
-                return response()->json(['message' => __(' Votre mot de passe a été mis à jour avec succes .'), 'ok' => true]);
-            } else {
-                // return response()->json(['error' => __('Password reset failed.'), 'ok' => false], 422);
-                return response()->json(['message' => 'Une erreur est survenu. Verifiez les information entrées', 'ok' => false]);
+                return response()->json([
+                    'message' => 'Votre mot de passe a été mis à jour avec succès.',
+                    'ok' => true,
+                    'redirect' => route('password.changed'),
+                ]);
             }
+
+            return response()->json(['message' => 'Ce lien de réinitialisation est invalide ou a expiré. Veuillez refaire une demande.', 'ok' => false]);
+        } catch (ValidationException $e) {
+            return response()->json(['ok' => false, 'message' => $e->validator->errors()->first()]);
         } catch (\Exception $e) {
+            report($e);
+
             return response()->json(['ok' => false, 'message' => 'Une erreur s\'est produite. Veuillez réessayer.']);
         }
     }
 
     public function passwordChanged()
     {
-        return view('authentification.sign-in.success');
+        return view(tg_view('pages.auth.password-changed.index'));
     }
 }

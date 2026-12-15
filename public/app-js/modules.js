@@ -98,7 +98,7 @@ const AppModules = (function () {
                                 if (callback == null || callback == undefined) {
                                     return response;
                                 } else {
-                                    callback();
+                                    callback(response.data);
                                 }
                             }
                         });
