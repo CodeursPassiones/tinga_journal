@@ -31,4 +31,17 @@ class Design
     {
         return static::enabled() ? 'v2.'.$base : $base;
     }
+
+    /**
+     * Nom de la vue à rendre : 'v2.'.$name si le design v2 est actif et que
+     * cette vue existe, sinon $name (ancien design).
+     */
+    public static function view(string $name): string
+    {
+        if (static::enabled() && view()->exists('v2.'.$name)) {
+            return 'v2.'.$name;
+        }
+
+        return $name;
+    }
 }
