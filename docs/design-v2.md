@@ -60,3 +60,8 @@ Pages publiques : accueil, articles (liste, détail), volumes, numéros, à prop
 Pages d'erreur rendues par Laravel (`abort(404)`, URL inconnue, erreur 500) : `App\Exceptions\Handler::renderHttpException` utilise `v2.errors.{code}` si le design v2 est actif, sinon les vues `errors/{code}.blade.php` d'origine.
 
 Tests : `tests/Feature/PublicPagesDesignTest.php` (SQLite en mémoire, configurée dans `phpunit.xml`).
+
+## Administration en v2 (issue #16)
+
+Layout `resources/views/v2/admin.blade.php` (barre du haut, barre latérale repliable au clavier sur mobile, lien « Voir le site », `noindex`), vues en miroir sous `resources/views/v2/pages/admin/`, contrôleurs `Admin/*` en `view(tg_view('pages.admin...'))`. Styles : `public/assets/css/v2/admin.css` ; modales et soumission des pages article : `public/assets/js/v2/admin.js`. Ni Bootstrap, ni select2, ni Summernote, ni FilePond, ni police d'icônes.
+Les hooks JS (ids, classes, `data-*`) sont listés dans `docs/design-v2-admin-selecteurs.md`. Les écrans sans backend (circuit éditorial par étapes, « Voir en tant que », notifications, événements, actualités, invitations) ne sont pas affichés.

@@ -18,6 +18,10 @@ let AppAdminModelDeleteManager = (function () {
                 );
                 console.log(parentSelector);
 
+                // Mention facultative (design v2) ajoutée à la confirmation.
+                const warning = thisElement.getAttribute(
+                    "data-model-delete-warning"
+                );
                 const parent = thisElement.closest(parentSelector);
                 console.log(parent);
 
@@ -26,7 +30,8 @@ let AppAdminModelDeleteManager = (function () {
                     btn,
                     parent,
                     value,
-                    deleteUrl
+                    deleteUrl,
+                    warning
                 );
             });
         });

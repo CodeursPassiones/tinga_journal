@@ -43,7 +43,7 @@ class IssueAdminController extends Controller
 
             $volume = Volume::find($volume_id);
 
-            return view('pages.admin.issues.index', compact('issues', 'volume', 'sortOrder'));
+            return view(tg_view('pages.admin.issues.index'), compact('issues', 'volume', 'sortOrder'));
         } catch (\Throwable $th) {
             // throw $th;
             // throw $th;
