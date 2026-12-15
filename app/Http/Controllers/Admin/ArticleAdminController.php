@@ -300,7 +300,9 @@ class ArticleAdminController extends Controller
                 'firstname' => $request->input('firstname'),
                 'email' => $request->input('email'),
                 'orcid' => $request->input('orcid'),
-                'password' => Hash::make($request->input('secret')),
+                // Jamais de mot de passe par défaut : si aucun n'est fourni, on en génère un aléatoire
+                // (l'auteur utilisera « mot de passe oublié »).
+                'password' => Hash::make($request->input('secret') ?: Str::random(32)),
             ]);
 
             $user->syncRoles(['author']);

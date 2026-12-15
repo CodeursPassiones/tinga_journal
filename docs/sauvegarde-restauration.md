@@ -3,6 +3,8 @@
 Procédure de l'issue #10, prérequis de la migration vers le nouveau design (#9).
 **Règle :** une sauvegarde ne compte que si sa restauration a été testée.
 
+Règles générales de protection des données et inventaire avant/après déploiement (`php artisan tinga:inventaire`) : voir `docs/protection-donnees.md`.
+
 ## 1. Ce qu'il faut sauvegarder
 
 | Élément | Où | Pourquoi |
