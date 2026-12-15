@@ -14,7 +14,7 @@ class AuthController extends Controller
 {
     public function login()
     {
-        return view('pages.auth.login.index');
+        return view(tg_view('pages.auth.login.index'));
     }
 
     public function logUser(Request $request)
@@ -62,7 +62,7 @@ class AuthController extends Controller
 
     public function forgotPasswordFormGet()
     {
-        return view('pages.auth.password-forgot.index');
+        return view(tg_view('pages.auth.password-forgot.index'));
     }
 
     public function sendEmail(Request $request)
@@ -88,7 +88,7 @@ class AuthController extends Controller
 
     public function resetPass($token)
     {
-        return view('pages.auth.reset-password.index', ['token' => $token]);
+        return view(tg_view('pages.auth.reset-password.index'), ['token' => $token]);
     }
 
     public function changePassword(Request $request)

@@ -1,0 +1,35 @@
+/* Pages d'authentification du design v2 (issue #14). S'appuie sur tinga.css. */
+.tg-v2.tg-auth { background: var(--tg-papier); min-height: 100vh; display: flex; flex-direction: column; }
+.tg-v2 .d-none { display: none !important; }
+
+.tg-v2 .tg-auth-header { background: var(--tg-blanc); border-top: 6px solid var(--tg-nuit); border-bottom: 1px solid var(--tg-or); }
+.tg-v2 .tg-auth-header-in { max-width: var(--tg-max); margin: 0 auto; padding: 14px var(--tg-pad); display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.tg-v2 .tg-auth-brand { display: flex; align-items: center; gap: 14px; text-decoration: none; color: var(--tg-nuit); }
+.tg-v2 .tg-auth-brand:hover { color: var(--tg-nuit); }
+.tg-v2 .tg-auth-brand img { display: block; width: 56px; height: auto; }
+.tg-v2 .tg-auth-name { display: block; font-family: var(--tg-serif); font-size: 32px; line-height: 1.15; }
+.tg-v2 .tg-auth-tagline { display: block; font-family: var(--tg-serif); font-style: italic; font-size: 14px; color: var(--tg-gris); }
+.tg-v2 .tg-auth-back { font-size: 14px; }
+
+.tg-v2 .tg-auth-main { flex: 1; display: flex; align-items: center; justify-content: center; padding: 40px var(--tg-pad); }
+.tg-v2 .tg-auth-wrap { width: 100%; max-width: 440px; }
+.tg-v2 .tg-auth-card { background: var(--tg-blanc); border: 1px solid var(--tg-bordure); padding: 28px 32px; }
+.tg-v2 .tg-auth-card h1 { font-family: var(--tg-serif); font-weight: 400; font-size: 24px; margin: 0 0 8px; }
+.tg-v2 .tg-auth-lead { font-size: 14px; color: var(--tg-gris); margin: 0 0 22px; }
+.tg-v2 .tg-auth-errors { color: var(--tg-erreur); font-size: 13.5px; margin-bottom: 16px; }
+.tg-v2 .tg-auth-errors ul { margin: 0; padding-left: 18px; }
+.tg-v2 .tg-auth-card .tg-input { width: 100%; }
+.tg-v2 .tg-check { display: flex; align-items: center; gap: 8px; margin: 0 0 20px; font-size: 14px; color: var(--tg-texte-label); }
+.tg-v2 .tg-check input { width: 16px; height: 16px; accent-color: var(--tg-olive); }
+.tg-v2 .tg-auth-submit { width: 100%; }
+.tg-v2 .tg-auth-submit:disabled { opacity: .7; cursor: wait; }
+.tg-v2 .tg-auth-links { margin-top: 20px; padding-top: 16px; border-top: 1px solid #e5e5e5; font-size: 14px; display: flex; flex-direction: column; gap: 6px; }
+.tg-v2 .tg-auth-help { text-align: center; font-size: 12.5px; color: var(--tg-gris-clair); margin: 16px 0 0; }
+.tg-v2 .tg-auth-help a { color: inherit; }
+
+.tg-v2 .tg-auth-footer { background: var(--tg-blanc); border-top: 1px solid var(--tg-bordure); padding: 14px var(--tg-pad); display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 12px; color: var(--tg-gris-clair); }
+
+@media (max-width: 480px) {
+  .tg-v2 .tg-auth-card { padding: 22px 18px; }
+  .tg-v2 .tg-auth-name { font-size: 26px; }
+}
