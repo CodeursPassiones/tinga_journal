@@ -27,6 +27,14 @@
             </ul>
         </div>
         <div>
+            <h2>Accès</h2>
+            <ul>
+                @foreach (\App\Support\Menu::footerAccess(auth()->user()) as $tgLink)
+                    <li><a href="{{ $tgLink['url'] }}">{{ $tgLink['label'] }}</a></li>
+                @endforeach
+            </ul>
+        </div>
+        <div>
             <h2>Nous joindre</h2>
             <p>Laboratoire Langues, Littératures et Développement (LaLD), Université de Kara</p>
             <p>
@@ -38,7 +46,6 @@
     </div>
     <div class="tg-footer-base">
         <div class="tg-footer-base-in">
-            <a href="{{ route('login') }}">Espace éditorial</a>
             <span>© {{ date('Y') }} Tɩ́ɩ́ŋá. Tous droits réservés.</span>
         </div>
     </div>

@@ -18,7 +18,51 @@ class Issue extends Model
         'title',
         'volume_id',
         'description',
+        'type',
+        'director',
+        'cover_path',
+        'full_pdf_path',
+        'full_pdf_size',
+        'doi',
+        'status',
+        'published_label',
     ];
+
+    public const TYPE_PERIODICAL = 'periodical';
+    public const TYPE_SPECIAL = 'special';
+    public const TYPE_PROCEEDINGS = 'proceedings';
+    public const TYPE_COLLECTIVE = 'collective';
+
+    /** Types de numéro (code => libellé). */
+    public const TYPES = [
+        self::TYPE_PERIODICAL => 'Numéro périodique',
+        self::TYPE_SPECIAL => 'Numéro spécial',
+        self::TYPE_PROCEEDINGS => 'Actes de colloque',
+        self::TYPE_COLLECTIVE => 'Ouvrage collectif',
+    ];
+
+    public const STATUS_DRAFT = 'draft';
+    public const STATUS_PUBLISHED = 'published';
+
+    protected $casts = [
+        'full_pdf_size' => 'integer',
+    ];
+
+    /** Numéros visibles du public (l'existant est « published » par défaut). */
+    public function scopeIsPublished($query)
+    {
+        return $query->where('status', self::STATUS_PUBLISHED);
+    }
+
+    public function scopeOfType($query, ?string $type)
+    {
+        return $type ? $query->where('type', $type) : $query;
+    }
+
+    public function typeLabel(): string
+    {
+        return self::TYPES[$this->type] ?? self::TYPES[self::TYPE_PERIODICAL];
+    }
 
     // protected $casts = [
     //     'publication_date' => 'date',

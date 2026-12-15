@@ -17,6 +17,7 @@ class Volume extends Model
         'description',
         'year',
         'journal_id',
+        'cover_path',
     ];
 
     public function journal(): BelongsTo

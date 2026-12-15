@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Support\Design;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -28,14 +29,23 @@ class AuthController extends Controller
             ]);
             $user = User::where('email', '=', $request->input('email'))->first();
             if ($user) {
-                if (!$user->hasRole('admin')) {
+                // Design v2 : chaque rôle a son espace. Sinon, comportement historique (admin seulement).
+                $v2 = Design::enabled();
+                $allowed = $v2 ? $user->hasAnyRole(User::ESPACE_ROLES) : $user->hasRole('admin');
+                if (! $allowed) {
                     return response()->json(['ok' => false, 'message' => "Vous n'avez pas le droit de vous connecter"]);
                 }
             }
             if (Auth::attempt($attributes, $request->input('remember'))) {
                 session()->regenerate();
 
-                return response()->json(['ok' => true, 'message' => 'Vous êtes connecté.']);
+                $response = ['ok' => true, 'message' => 'Vous êtes connecté.'];
+                if (Design::enabled()) {
+                    // admin/manager : l'espace (lien vers l'administration dans le bandeau) ; les autres : /espace.
+                    $response['redirect'] = route('espace.dashboard');
+                }
+
+                return response()->json($response);
             } else {
                 // return back()->withErrors(['email' => '']);
 

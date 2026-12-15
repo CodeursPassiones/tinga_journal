@@ -35,6 +35,12 @@ class RouteServiceProvider extends ServiceProvider
 
             Route::middleware('web')
                 ->group(base_path('routes/web.php'));
+
+            // Refonte : chaque lot dépose son fichier dans routes/v2/ (voir docs/refonte/cahier-des-charges.md).
+            // Groupe `web` + `design.v2` (404 tant que le nouveau design n'est pas actif).
+            foreach (glob(base_path('routes/v2/*.php')) ?: [] as $file) {
+                Route::middleware(['web', 'design.v2'])->group($file);
+            }
         });
     }
 }

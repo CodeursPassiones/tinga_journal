@@ -97,7 +97,9 @@ Route::group(['middleware' => 'auth'], function () {
     /*
      * Admin
      */
-    Route::prefix('/admin')->group(function () {
+    // Administration : rédaction en chef et gestion seulement (les auteurs et évaluateurs,
+    // admis à se connecter en design v2, n'y ont pas accès). Voir docs/refonte/cahier-des-charges.md §1.
+    Route::prefix('/admin')->middleware('role:admin|manager')->group(function () {
         /*
          * Articles
          */
@@ -128,7 +130,7 @@ Route::group(['middleware' => 'auth'], function () {
          * Users
          */
 
-        Route::prefix('/users')->group(function () {
+        Route::prefix('/users')->middleware('role:admin')->group(function () {
             Route::get('/list', [UserAdminController::class,  'index'])->name('admin.users.list');
             Route::post('/store', [UserAdminController::class,  'store'])->name('admin.users.store');
             Route::post('/update', [UserAdminController::class,  'update'])->name('admin.users.update');

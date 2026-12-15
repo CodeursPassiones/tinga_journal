@@ -42,7 +42,7 @@
 .tg-v2 .tg-footer { background: var(--tg-nuit); border-top: 3px solid var(--tg-or); color: #d8d5a8; font-size: 13.5px; margin-top: 56px; }
 .tg-v2 .tg-footer a { color: #d8d5a8; text-decoration: none; }
 .tg-v2 .tg-footer a:hover { color: var(--tg-lumiere); text-decoration: underline; }
-.tg-v2 .tg-footer-grid { max-width: var(--tg-max); margin: 0 auto; padding: 34px var(--tg-pad) 24px; display: grid; grid-template-columns: 1.6fr 1fr 1fr 1fr; gap: 36px; }
+.tg-v2 .tg-footer-grid { max-width: var(--tg-max); margin: 0 auto; padding: 34px var(--tg-pad) 24px; display: grid; grid-template-columns: 1.6fr 1fr 1fr 1fr 1fr; gap: 36px; }
 .tg-v2 .tg-footer-brand { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
 .tg-v2 .tg-footer-brand img { width: 47px; height: auto; }
 .tg-v2 .tg-footer-brand span { font-family: var(--tg-serif); font-size: 22px; color: #fff; }

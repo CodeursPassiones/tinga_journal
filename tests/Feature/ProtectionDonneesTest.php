@@ -51,6 +51,10 @@ class ProtectionDonneesTest extends TestCase
         $classes = $this->seederClasses();
         $this->assertGreaterThanOrEqual(14, count($classes));
 
+        // Les rôles/permissions de la refonte sont créés par migration : on compare à l'état initial.
+        $tables = ['users', 'roles', 'permissions', 'journals', 'volumes', 'issues', 'articles', 'disciplines'];
+        $avant = collect($tables)->mapWithKeys(fn ($t) => [$t => DB::table($t)->count()])->all();
+
         $this->app['env'] = 'production';
 
         foreach ($classes as $class) {
@@ -62,13 +66,14 @@ class ProtectionDonneesTest extends TestCase
             }
         }
 
-        foreach (['users', 'roles', 'permissions', 'journals', 'volumes', 'issues', 'articles', 'disciplines'] as $table) {
-            $this->assertSame(0, DB::table($table)->count(), "$table a été écrit");
+        foreach ($tables as $table) {
+            $this->assertSame($avant[$table], DB::table($table)->count(), "$table a été écrit");
         }
     }
 
     public function test_db_seed_class_refuse_la_production(): void
     {
+        $avant = DB::table('roles')->count(); // rôles créés par migration (refonte)
         $this->app['env'] = 'production';
         try {
             $this->artisan('db:seed', ['--class' => RoleSeeder::class, '--force' => true]);
@@ -76,7 +81,7 @@ class ProtectionDonneesTest extends TestCase
         } catch (\RuntimeException $e) {
             $this->assertStringContainsString('interdits en production', $e->getMessage());
         }
-        $this->assertSame(0, DB::table('roles')->count());
+        $this->assertSame($avant, DB::table('roles')->count());
     }
 
     public function test_seeder_dev_fonctionne_hors_production_avec_mot_de_passe_env(): void

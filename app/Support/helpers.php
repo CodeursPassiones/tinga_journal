@@ -24,3 +24,23 @@ if (! function_exists('tg_view')) {
         return Design::view($name);
     }
 }
+
+if (! function_exists('tinga_setting')) {
+    /**
+     * Paramètre de la revue (table journal_settings, avec cache), sinon valeur par défaut
+     * de config('tinga.settings_defaults'), sinon $default.
+     * Usage : tinga_setting('journal.issn')
+     */
+    function tinga_setting(string $key, mixed $default = null): mixed
+    {
+        return \App\Support\Settings::get($key, $default);
+    }
+}
+
+if (! function_exists('tinga_settings_forget')) {
+    /** Vide le cache des paramètres de la revue. */
+    function tinga_settings_forget(): void
+    {
+        \App\Support\Settings::forget();
+    }
+}

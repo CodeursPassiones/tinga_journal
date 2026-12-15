@@ -41,6 +41,11 @@ class User extends Authenticatable
         'gender',
         'birthdate',
         'orcid',
+        'institution',
+        'status',
+        'invited_at',
+        'accepted_terms_at',
+        'locale',
     ];
 
     /**
@@ -61,6 +66,8 @@ class User extends Authenticatable
     protected $casts = [
         'email_verified_at' => 'datetime',
         'password' => 'hashed',
+        'invited_at' => 'datetime',
+        'accepted_terms_at' => 'datetime',
     ];
     /**
      * The storage format of the model's date columns.
@@ -77,6 +84,24 @@ class User extends Authenticatable
     public function articleUsers(): HasMany
     {
         return $this->hasMany(ArticleUser::class);
+    }
+
+    /** Rôles autorisés à se connecter quand le design v2 est actif. */
+    public const ESPACE_ROLES = ['admin', 'manager', 'reviewer', 'author'];
+
+    public function submissions(): HasMany
+    {
+        return $this->hasMany(Submission::class);
+    }
+
+    public function reviewAssignments(): HasMany
+    {
+        return $this->hasMany(ReviewAssignment::class, 'reviewer_id');
+    }
+
+    public function fullName(): string
+    {
+        return trim($this->firstname.' '.$this->lastname);
     }
 
     public function articles(): HasMany

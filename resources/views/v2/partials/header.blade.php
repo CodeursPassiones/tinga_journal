@@ -1,22 +1,25 @@
 @php
-    $tgNav = [
-        ['label' => 'Accueil', 'url' => route('home'), 'active' => request()->routeIs('home')],
-        ['label' => 'La revue', 'url' => route('web.administration.about'), 'active' => request()->routeIs('web.administration.*')],
-        ['label' => 'Articles', 'url' => route('web.articles.list'), 'active' => request()->routeIs('web.articles.*')],
-        ['label' => 'Numéros', 'url' => route('web.volumes.list'), 'active' => request()->routeIs('web.volumes.*', 'web.issues.*')],
-        ['label' => 'Auteurs', 'url' => route('web.instructions.normes'), 'active' => request()->routeIs('web.instructions.*')],
-    ];
+    $tgNav = \App\Support\Menu::publicNav();
+    $tgUser = auth()->user();
+    $tgAccount = \App\Support\Menu::accountLink($tgUser);
+    $tgSubmit = \App\Support\Menu::submitUrl();
+    $tgLang = \App\Support\Menu::languageUrl();
 @endphp
 <header class="tg-header">
     <div class="tg-topbar tg-on-nuit">
         <div class="tg-topbar-in">
             <span>Laboratoire Langues, Littératures et Développement (LaLD) · Université de Kara</span>
             <span class="tg-topbar-links">
+                @if ($tgLang)
+                    <a href="{{ $tgLang }}" hreflang="en" lang="en">English</a>
+                @endif
                 @guest
-                    <a href="{{ route('login') }}">Connexion</a>
+                    <a href="{{ $tgAccount['url'] }}">{{ $tgAccount['label'] }}</a>
                 @endguest
                 @auth
-                    <a href="{{ route('admin.articles.list') }}">Espace éditorial</a>
+                    @if ($tgAccount['url'])
+                        <a href="{{ $tgAccount['url'] }}">{{ $tgAccount['label'] }}</a>
+                    @endif
                     <a href="{{ route('logout') }}">Déconnexion</a>
                 @endauth
             </span>
@@ -46,6 +49,9 @@
                     <a href="{{ $item['url'] }}" @if ($item['active']) aria-current="page" @endif>{{ $item['label'] }}</a>
                 @endforeach
             </nav>
+            @if ($tgSubmit)
+                <a class="tg-btn tg-btn-primary tg-btn-sm" href="{{ $tgSubmit }}">Soumettre un article</a>
+            @endif
         </div>
     </div>
     <form class="tg-search tg-mobile-search" role="search" method="get" action="{{ route('web.articles.list') }}">
