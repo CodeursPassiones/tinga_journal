@@ -31,3 +31,24 @@ En production, le paramètre est ignoré : seul `DESIGN_V2` compte (middleware `
 ## Layout v2
 
 `resources/views/v2/base.blade.php` charge uniquement `assets/css/v2/tinga.css` (scopé sous `.tg-v2`), plus jQuery, axios, sweetalert2 et `app-js/modules.js`. Ni Bootstrap ni les anciens plugins.
+
+## SEO et URL publiques (issue #13)
+
+Les balises SEO (title, description, robots, canonical, Open Graph, pile `head` pour Google Scholar et JSON-LD)
+sont dans `resources/views/partials/seo-head.blade.php`, inclus par les deux layouts.
+Les modifier à cet endroit seulement. `tests/Feature/SeoLayoutTest.php` vérifie que les deux layouts produisent les mêmes balises.
+
+Aucune URL publique ne doit changer. Après chaque bascule, contrôler les codes de réponse
+(remplacer `SITE`, et `1` par un article publié, un fichier et un volume existants) :
+
+```bash
+SITE=https://revue-tinga.com
+for u in / /sitemap.xml /robots.txt /web/articles/list /web/articles/d%C3%A9tails/1 \
+  /web/files/download/1 /web/volumes/list /web/issues/list/1 /web/administration/about \
+  /web/administration/redaction /web/administration/gestion /web/administration/scientifique \
+  /web/instructions/normes /web/instructions/rapporteurs /login; do
+  printf '%-45s %s\n' "$u" "$(curl -s -o /dev/null -w '%{http_code}' "$SITE$u")"
+done
+```
+
+Toutes doivent répondre `200` (un article non publié ou inexistant répond `404`).
