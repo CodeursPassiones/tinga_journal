@@ -103,8 +103,6 @@ class VolumeAdminController extends Controller
             return response()->json(['message' => 'Le volume  a été mis à jour avec succès', 'ok' => true]);
         } catch (ValidationException $e) {
             return response()->json(['ok' => false, 'message' => collect($e->errors())->flatten()->first()]);
-        } catch (ValidationException $e) {
-            return response()->json(['ok' => false, 'message' => collect($e->errors())->flatten()->first()]);
         } catch (\Exception $e) {
             return response()->json(['ok' => false, 'message' => $e->getMessage()]);
 
