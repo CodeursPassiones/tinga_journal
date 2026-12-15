@@ -22,7 +22,7 @@
 
                          <div class="form-group">
                              <label for="year">Année :</label>
-                             <input type="text" name="year" id="year" class="form-control" placeholder="YYYY"
+                             <input type="number" inputmode="numeric" min="1900" max="2100" step="1" name="year" id="year" class="form-control" placeholder="YYYY"
                                  value="{{ $volume->year }}">
                          </div>
 

@@ -13,7 +13,7 @@
                 </div>
                 <div class="tg-field">
                     <label class="tg-label" for="volume-year-{{ $volume->id }}">Année</label>
-                    <input type="text" name="year" id="volume-year-{{ $volume->id }}" class="tg-input" placeholder="YYYY" value="{{ $volume->year }}">
+                    <input type="number" inputmode="numeric" min="1900" max="2100" step="1" name="year" id="volume-year-{{ $volume->id }}" class="tg-input" placeholder="YYYY" value="{{ $volume->year }}">
                 </div>
                 <button class="tg-btn tg-btn-primary modelUpdateBtn" type="submit">
                     <span class="normal-status">Mettre à jour</span>

@@ -8,9 +8,19 @@ use App\Models\Journal;
 use App\Models\Volume;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class VolumeAdminController extends Controller
 {
+    private const YEAR_RULES = 'required|integer|digits:4|between:1900,2100';
+
+    private const YEAR_MESSAGES = [
+        'year.required' => "L'année est obligatoire.",
+        'year.integer' => "L'année doit être un nombre à 4 chiffres.",
+        'year.digits' => "L'année doit être un nombre à 4 chiffres.",
+        'year.between' => "L'année doit être comprise entre 1900 et 2100.",
+    ];
+
     public function index(Request $request)
     {
         try {
@@ -54,10 +64,10 @@ class VolumeAdminController extends Controller
         try {
             $this->validate($request, [
                 'title' => 'required|max:20',
-                'year' => 'required|max:4',
+                'year' => self::YEAR_RULES,
 
                 'journal_id' => 'required|exists:journals,id',
-            ]);
+            ], self::YEAR_MESSAGES);
 
             $volume = Volume::create([
                 'title' => $request->input('title'),
@@ -66,6 +76,8 @@ class VolumeAdminController extends Controller
             ]);
 
             return response()->json(['message' => "Le volume du {$volume->year} a été ajouter avec succès", 'ok' => true]);
+        } catch (ValidationException $e) {
+            return response()->json(['ok' => false, 'message' => collect($e->errors())->flatten()->first()]);
         } catch (\Exception $e) {
             return response()->json(['ok' => false, 'message' => $e->getMessage()]);
             // return response()->json(['ok' => false, 'message' => 'Une erreur s\'est produite. Veuillez réessayer.']);
@@ -77,10 +89,10 @@ class VolumeAdminController extends Controller
         try {
             $this->validate($request, [
                 'title' => 'required|max:20',
-                'year' => 'required|max:4',
+                'year' => self::YEAR_RULES,
 
                 'volume_id' => 'required|exists:volumes,id',
-            ]);
+            ], self::YEAR_MESSAGES);
             $volume_id = $request->input('volume_id');
             $volume = Volume::find($volume_id);
             $volume->update([
@@ -89,6 +101,8 @@ class VolumeAdminController extends Controller
             ]);
 
             return response()->json(['message' => 'Le volume  a été mis à jour avec succès', 'ok' => true]);
+        } catch (ValidationException $e) {
+            return response()->json(['ok' => false, 'message' => collect($e->errors())->flatten()->first()]);
         } catch (\Exception $e) {
             return response()->json(['ok' => false, 'message' => $e->getMessage()]);
 

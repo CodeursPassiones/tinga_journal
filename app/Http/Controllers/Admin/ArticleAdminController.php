@@ -100,6 +100,12 @@ class ArticleAdminController extends Controller
                 ]
             );
 
+            // Article existant : le numéro affiché est celui de l'article (le dernier numéro
+            // ou ?issue_id ne valent que pour un nouvel article).
+            if (!$article->wasRecentlyCreated && $article->issue) {
+                $issue = $article->issue;
+            }
+
             // Récupérer les segments de l'URL
             $segments = $request->segments();
             $segment_before_id = count($segments) >= 2 ? ($matricule ? $segments[count($segments) - 2] : $segments[count($segments) - 1]) : null;

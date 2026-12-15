@@ -13,7 +13,7 @@
                 </div>
                 <div class="tg-field">
                     <label class="tg-label" for="add-volume-year">Année</label>
-                    <input type="text" name="year" id="add-volume-year" class="tg-input" placeholder="YYYY">
+                    <input type="number" inputmode="numeric" min="1900" max="2100" step="1" name="year" id="add-volume-year" class="tg-input" placeholder="YYYY">
                 </div>
                 <button class="tg-btn tg-btn-primary" type="submit" id="modelAddBtn">
                     <span class="normal-status">Créer</span>
