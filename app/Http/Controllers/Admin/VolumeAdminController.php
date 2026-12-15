@@ -39,7 +39,7 @@ class VolumeAdminController extends Controller
 
             $journal = Journal::first();
 
-            return view('pages.admin.volumes.index', compact('journal', 'volumes', 'sortOrder'));
+            return view(tg_view('pages.admin.volumes.index'), compact('journal', 'volumes', 'sortOrder'));
         } catch (\Throwable $th) {
             // throw $th;
             // throw $th;

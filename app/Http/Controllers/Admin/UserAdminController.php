@@ -52,7 +52,7 @@ class UserAdminController extends Controller
             $users = $query->paginate($limit);
             $roles = Role::all();
 
-            return view('pages.admin.user.index', compact('users', 'roles', 'sortOrder'));
+            return view(tg_view('pages.admin.user.index'), compact('users', 'roles', 'sortOrder'));
         } catch (\Throwable $th) {
             // throw $th;
             // throw $th;
@@ -90,7 +90,7 @@ class UserAdminController extends Controller
     public function settings()
     {
         try {
-            return view('pages.admin.account.settings');
+            return view(tg_view('pages.admin.account.settings'));
         } catch (\Exception $e) {
             // throw $th;
             // throw $th;

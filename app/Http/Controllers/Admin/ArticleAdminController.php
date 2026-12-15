@@ -60,7 +60,7 @@ class ArticleAdminController extends Controller
             }
             $articles = $query->paginate($limit);
 
-            return view('pages.admin.articles.index', compact('articles', 'status', 'sortOrder'));
+            return view(tg_view('pages.admin.articles.index'), compact('articles', 'status', 'sortOrder'));
         } catch (\Throwable $th) {
             // dd($th->getMessage());
 
@@ -109,19 +109,19 @@ class ArticleAdminController extends Controller
                 case 'metadata':
                     $disciplines = Discipline::orderBy('name', 'asc')->get();
 
-                    return view('pages.admin.articles.view.forms.metadata', compact('article', 'disciplines', 'issue'));
+                    return view(tg_view('pages.admin.articles.view.forms.metadata'), compact('article', 'disciplines', 'issue'));
 
                 case 'authors':
                     $authors = User::whereHas('roles', function ($query) {
                         $query->where('name', 'author');
                     })->orderBy('lastname', 'ASC')->get();
 
-                    return view('pages.admin.articles.view.forms.authors', compact('authors', 'article', 'issue'));
+                    return view(tg_view('pages.admin.articles.view.forms.authors'), compact('authors', 'article', 'issue'));
 
                 case 'files':
                     $category_files = CategoryFile::orderBy('name', 'asc')->get();
 
-                    return view('pages.admin.articles.view.forms.files', compact('article', 'category_files', 'issue'));
+                    return view(tg_view('pages.admin.articles.view.forms.files'), compact('article', 'category_files', 'issue'));
 
                 default:
                     abort(404); // Gestion des URI invalides

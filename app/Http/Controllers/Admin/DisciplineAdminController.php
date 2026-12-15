@@ -34,7 +34,7 @@ class DisciplineAdminController extends Controller
             $disciplines = $query->paginate($limit);
             $journal = Journal::first();
 
-            return view('pages.admin.disciplines.index', compact('disciplines', 'journal', 'sortOrder'));
+            return view(tg_view('pages.admin.disciplines.index'), compact('disciplines', 'journal', 'sortOrder'));
         } catch (\Throwable $th) {
             dd($th->getMessage());
 
