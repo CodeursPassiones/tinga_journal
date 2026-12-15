@@ -13,6 +13,14 @@ class FileWebController extends Controller
         // Récupérer le fichier par son ID
         $file = File::findOrFail($id);
 
+        // Seuls les fichiers d'articles publiés sont publics ; l'admin peut prévisualiser les autres.
+        // 404 (et non 403) pour ne pas révéler l'existence du fichier.
+        $user = auth()->user();
+        $estAdmin = $user && $user->hasRole('admin');
+        if (!$estAdmin && !($file->article && $file->article->isPublished())) {
+            abort(404);
+        }
+
         // dd($file);
         // return response()->download(public_path($file->path));
 

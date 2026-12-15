@@ -38,6 +38,20 @@ class Article extends Model
         'publication_date' => 'datetime',
     ];
 
+    /**
+     * Critère de publication publique : statut PUBLISHED et état VALID
+     * (identique à celui des pages publiques d'articles).
+     */
+    public function scopePublished($query)
+    {
+        return $query->where('status', 'PUBLISHED')->where('state', 'VALID');
+    }
+
+    public function isPublished(): bool
+    {
+        return $this->status === 'PUBLISHED' && $this->state === 'VALID';
+    }
+
     public function issue(): BelongsTo
     {
         return $this->belongsTo(Issue::class);

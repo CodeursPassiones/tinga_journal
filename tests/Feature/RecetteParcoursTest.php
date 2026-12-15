@@ -135,12 +135,94 @@ class RecetteParcoursTest extends TestCase
         $volume = Volume::create(['title' => 'V', 'description' => 'v', 'year' => '2024', 'journal_id' => $journal->id]);
         $issue = Issue::create(['publication_date' => '2024-06-30', 'volume_id' => $volume->id]);
         $auteur = $this->user('author', 'auteur@recette.test');
-        $article = Article::create(['title' => 'A', 'issue_id' => $issue->id, 'user_id' => $auteur->id]);
+        $article = Article::create(['title' => 'A', 'status' => 'PUBLISHED', 'state' => 'VALID', 'issue_id' => $issue->id, 'user_id' => $auteur->id]);
         $file = File::create([
             'mime_type' => 'application/pdf', 'path' => 'absent.pdf', 'url' => 'public/files/articles/absent.pdf',
             'name' => 'absent.pdf', 'description' => 'x', 'article_id' => $article->id,
         ]);
 
         $this->get(route('web.files.download', $file->id))->assertRedirect();
+    }
+
+    private function articleAvecFichier(string $status, string $state, string $nom): array
+    {
+        $journal = Journal::create(['title' => 'T', 'description' => 'R', 'issn' => '1', 'logo_path' => 'l.png']);
+        $volume = Volume::create(['title' => 'V', 'description' => 'v', 'year' => '2024', 'journal_id' => $journal->id]);
+        $issue = Issue::create(['publication_date' => '2024-06-30', 'volume_id' => $volume->id]);
+        $auteur = $this->user('author', 'auteur'.uniqid().'@recette.test');
+        $article = Article::create([
+            'title' => 'A', 'status' => $status, 'state' => $state,
+            'issue_id' => $issue->id, 'user_id' => $auteur->id,
+        ]);
+        Storage::put('public/files/articles/'.$nom, '%PDF-1.4 recette');
+        file_put_contents(public_path($nom), '%PDF-1.4 recette');
+
+        return [$article, File::create([
+            'mime_type' => 'application/pdf', 'path' => $nom, 'url' => 'public/files/articles/'.$nom,
+            'name' => $nom, 'description' => 'x', 'article_id' => $article->id,
+        ])];
+    }
+
+    public static function statuts(): array
+    {
+        $cas = [];
+        foreach (['v1' => false, 'v2' => true] as $d => $v2) {
+            $cas["$d brouillon"] = [$v2, 'DRAFT', 'INVALID'];
+            $cas["$d soumis"] = [$v2, 'SUBMITTED', 'VALID'];
+            $cas["$d depublie"] = [$v2, 'SUBMITTED', 'INVALID'];
+            $cas["$d publie non valide"] = [$v2, 'PUBLISHED', 'INVALID'];
+        }
+
+        return $cas;
+    }
+
+    /** @dataProvider designs */
+    public function test_visiteur_telecharge_un_article_publie(bool $v2): void
+    {
+        config(['tinga.design_v2' => $v2]);
+        Storage::fake('local');
+        $nom = 'pub-test-'.uniqid().'.pdf';
+        try {
+            [, $file] = $this->articleAvecFichier('PUBLISHED', 'VALID', $nom);
+            $this->get(route('web.files.download', $file->id))->assertOk();
+        } finally {
+            @unlink(public_path($nom));
+        }
+    }
+
+    /** @dataProvider statuts */
+    public function test_visiteur_ne_telecharge_pas_un_article_non_publie(bool $v2, string $status, string $state): void
+    {
+        config(['tinga.design_v2' => $v2]);
+        Storage::fake('local');
+        $nom = 'np-test-'.uniqid().'.pdf';
+        try {
+            [, $file] = $this->articleAvecFichier($status, $state, $nom);
+            $this->get(route('web.files.download', $file->id))->assertNotFound();
+        } finally {
+            @unlink(public_path($nom));
+        }
+    }
+
+    /** @dataProvider designs */
+    public function test_admin_telecharge_un_brouillon(bool $v2): void
+    {
+        config(['tinga.design_v2' => $v2]);
+        Storage::fake('local');
+        $nom = 'adm-test-'.uniqid().'.pdf';
+        try {
+            [, $file] = $this->articleAvecFichier('DRAFT', 'INVALID', $nom);
+            $this->actingAs($this->user('admin', 'admin@recette.test'));
+            $this->get(route('web.files.download', $file->id))->assertOk();
+        } finally {
+            @unlink(public_path($nom));
+        }
+    }
+
+    /** @dataProvider designs */
+    public function test_fichier_inexistant_en_base_donne_404(bool $v2): void
+    {
+        config(['tinga.design_v2' => $v2]);
+        $this->get(route('web.files.download', 99999))->assertNotFound();
     }
 }
