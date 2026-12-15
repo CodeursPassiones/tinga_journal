@@ -52,3 +52,11 @@ done
 ```
 
 Toutes doivent répondre `200` (un article non publié ou inexistant répond `404`).
+
+## Site public en v2 (issue #15)
+
+Pages publiques : accueil, articles (liste, détail), volumes, numéros, à propos, normes, comités, pages d'erreur. Les vues v2 sont sous `resources/views/v2/` en miroir des vues actuelles (mêmes variables, mêmes routes) ; les contrôleurs appellent `view(tg_view('...'))`, donc avec `DESIGN_V2=false` rien ne change. Styles : `public/assets/css/v2/site.css` ; menu mobile : `public/assets/js/v2/site.js`.
+
+Pages d'erreur rendues par Laravel (`abort(404)`, URL inconnue, erreur 500) : `App\Exceptions\Handler::renderHttpException` utilise `v2.errors.{code}` si le design v2 est actif, sinon les vues `errors/{code}.blade.php` d'origine.
+
+Tests : `tests/Feature/PublicPagesDesignTest.php` (SQLite en mémoire, configurée dans `phpunit.xml`).

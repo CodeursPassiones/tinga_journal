@@ -10,14 +10,16 @@
     <link rel="icon" href="{{ asset('assets/images/favicon.png') }}" type="image/x-icon">
 
     <link rel="stylesheet" href="{{ asset('assets/css/v2/tinga.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/v2/site.css') }}">
 
     @yield('style')
 </head>
 
 <body class="tg-v2">
+    <a class="tg-skip" href="#tg-main">Aller au contenu</a>
     @include('v2.partials.header')
     @yield('banner')
-    <main id="tg-main">
+    <main id="tg-main" tabindex="-1">
         @if ($errors->any())
             <div class="alert alert-danger" role="alert">
                 <ul>
@@ -36,6 +38,7 @@
     <script src="{{ asset('assets/js/custom/sweetalert2.min.js') }}"></script>
     <script src="{{ asset('assets/js/custom/axios.min.js') }}"></script>
     <script src="{{ asset('app-js/modules.js') }}"></script>
+    <script src="{{ asset('assets/js/v2/site.js') }}"></script>
     @stack('js')
 </body>
 

@@ -2,7 +2,10 @@
 
 namespace App\Exceptions;
 
+use App\Support\Design;
 use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
+use Illuminate\Support\ViewErrorBag;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Throwable;
 
 class Handler extends ExceptionHandler
@@ -26,5 +29,30 @@ class Handler extends ExceptionHandler
         $this->reportable(function (Throwable $e) {
             //
         });
+    }
+
+    /**
+     * Pages d'erreur HTTP : avec le design v2 actif et si la vue v2.errors.{code}
+     * existe, c'est elle qui est rendue ; sinon (ou en cas de problème) on garde
+     * le comportement d'origine (resources/views/errors/{code}.blade.php).
+     */
+    protected function renderHttpException(HttpExceptionInterface $e)
+    {
+        $view = 'v2.errors.'.$e->getStatusCode();
+
+        try {
+            if (Design::enabled() && view()->exists($view)) {
+                return response()->view($view, [
+                    'errors' => new ViewErrorBag,
+                    'exception' => $e,
+                ], $e->getStatusCode(), $e->getHeaders());
+            }
+        } catch (Throwable $t) {
+            config('app.debug') && throw $t;
+
+            $this->report($t);
+        }
+
+        return parent::renderHttpException($e);
     }
 }
