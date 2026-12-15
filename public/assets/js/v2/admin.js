@@ -23,8 +23,15 @@
         menuBtn.addEventListener("click", function () {
             setMenu(menuBtn.getAttribute("aria-expanded") !== "true");
         });
-        side.addEventListener("keydown", function (e) {
-            if (e.key === "Escape" && side.classList.contains("is-open")) {
+        // Échap ferme le menu, que le focus soit sur le bouton ou dans le menu
+        // (une modale ouverte garde la priorité).
+        document.addEventListener("keydown", function (e) {
+            if (
+                e.key === "Escape" &&
+                side.classList.contains("is-open") &&
+                !document.body.classList.contains("tg-modal-open") &&
+                !document.querySelector(".swal2-container")
+            ) {
                 setMenu(false);
                 menuBtn.focus();
             }
