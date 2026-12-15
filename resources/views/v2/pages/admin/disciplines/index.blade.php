@@ -38,7 +38,7 @@
         </ul>
     @endif
 
-    {{ $disciplines->links() }}
+    {{ $disciplines->links('v2.partials.pagination') }}
     @include('v2.pages.admin.disciplines.create')
 @endsection
 @push('js')

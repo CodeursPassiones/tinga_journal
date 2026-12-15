@@ -85,7 +85,7 @@
         </ul>
     @endif
 
-    {!! $articles->withQueryString()->links() !!}
+    {!! $articles->withQueryString()->links('v2.partials.pagination') !!}
 @endsection
 @push('js')
     <script src="{{ asset('app-js/filter/filter.js') }}"></script>

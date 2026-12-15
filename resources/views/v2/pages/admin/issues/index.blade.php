@@ -43,7 +43,7 @@
         </ul>
     @endif
 
-    {{ $issues->links() }}
+    {{ $issues->links('v2.partials.pagination') }}
     @include('v2.pages.admin.issues.create')
 @endsection
 @push('js')
