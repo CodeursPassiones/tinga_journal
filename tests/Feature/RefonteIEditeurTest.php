@@ -555,6 +555,20 @@ class RefonteIEditeurTest extends TestCase
             ->assertSessionHasErrors('publish');
     }
 
+    public function test_depublication_refusee_si_un_article_publie_est_incomplet(): void
+    {
+        // Ancien article publié sans résumé : une dépublication le cacherait sans republication possible.
+        $admin = $this->user('admin');
+        $a = $this->article();
+        $this->actingAs($admin)->post(route('admin.issues-v2.publish', $this->issue), ['confirm' => 1]);
+        $this->assertSame('PUBLISHED', $a->fresh()->status);
+        $a->forceFill(['abstract' => null])->save();
+
+        $this->post(route('admin.issues-v2.unpublish', $this->issue), ['confirm' => 1])->assertSessionHasErrors();
+        $this->assertSame('published', $this->issue->fresh()->status);
+        $this->assertSame('PUBLISHED', $a->fresh()->status);
+    }
+
     // --- Droits, flag, v1 -----------------------------------------------------------------
 
     public function test_droits_par_role(): void

@@ -105,6 +105,15 @@ class IssuePublisher
             if ($locked->status !== Issue::STATUS_PUBLISHED) {
                 throw new \DomainException('Ce numéro n\'est pas publié.');
             }
+            // Protection des données : une republication ne republie que les articles « prêts ».
+            // Si un article publié de ce numéro ne l'est pas (ancien article sans résumé ou sans auteur),
+            // la dépublication le ferait disparaître du site sans retour automatique : on refuse.
+            $incomplete = Article::where('issue_id', $locked->id)->where('status', 'PUBLISHED')->get()
+                ->reject(fn (Article $a) => ArticleReadiness::isReady($a));
+            if ($incomplete->isNotEmpty()) {
+                throw new \DomainException('Dépublication impossible : ces articles publiés sont incomplets et ne seraient pas republiés automatiquement. Complétez-les d\'abord : '
+                    .$incomplete->map(fn (Article $a) => '« '.($a->title ?: 'sans titre').' » ('.implode(', ', ArticleReadiness::missing($a)).')')->implode(' ; ').'.');
+            }
             $locked->forceFill(['status' => Issue::STATUS_DRAFT])->save();
             $hidden = Article::where('issue_id', $locked->id)->where('status', 'PUBLISHED')->update(['status' => 'DRAFT']);
             $issue->setRawAttributes($locked->fresh()->getAttributes(), true);
