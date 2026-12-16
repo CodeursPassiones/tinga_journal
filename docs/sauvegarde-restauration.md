@@ -11,6 +11,7 @@ Règles générales de protection des données et inventaire avant/après déplo
 |---|---|---|
 | Base PostgreSQL | base `DB_DATABASE` du `.env` | articles, volumes, numéros, disciplines, comptes, rôles |
 | Fichiers téléversés | `storage/app/` (dont `storage/app/public/files/articles` pour les PDF et `storage/app/public/images/articles` pour les images) | les PDF publiés n'existent nulle part ailleurs |
+| Manuscrits (refonte) | `storage/app/submissions/` (disque privé, hors `public/`) | manuscrits, versions révisées et fichiers des évaluateurs : seule copie |
 | Configuration | `.env` | `APP_KEY` (sessions, données chiffrées), accès base, e-mail |
 | Version du code | commit git en prod | pour redéployer exactement la même version |
 
@@ -93,7 +94,7 @@ Vérifier chaque semaine dans `tinga-backup.log` que la dernière ligne est « S
    tar -xzf storage-app.tar.gz -C storage/
    php artisan storage:link
    ```
-6. **Ne pas lancer** `migrate`, `db:seed` ni aucune commande qui écrit dans la base.
+6. **Ne pas lancer** `migrate`, `db:seed` ni aucune commande qui écrit dans la base : ici on vérifie la sauvegarde telle quelle. (La répétition du déploiement, qui elle migre, se fait ensuite sur le staging : § 6 bis.)
 7. Vider les caches : `php artisan config:clear && php artisan view:clear && php artisan route:clear`.
 8. Contrôler (§ 5) puis ouvrir le site : accueil, un volume, un numéro, un article, **télécharger un PDF**, se connecter à l'admin.
 
@@ -101,7 +102,16 @@ La restauration est validée quand les comptages sont identiques à la prod et q
 
 ## 5. Comptages de contrôle
 
-À relever sur la prod au moment de la sauvegarde, puis sur la copie restaurée :
+Le plus simple : l'inventaire en lecture seule, sur la prod au moment de la sauvegarde puis sur la copie restaurée.
+
+```bash
+php artisan tinga:inventaire --save=inventaire-prod.json   # sur la prod
+php artisan tinga:inventaire --compare=inventaire-prod.json # sur la copie
+```
+
+Il compte les tables clés, les tables de la refonte quand elles existent, les fichiers de `storage/app/public` et les manuscrits de `storage/app/submissions`. `--compare` échoue (code 1) si un nombre a baissé ; une table apparue depuis est signalée « NOUVEAU ».
+
+Équivalent en SQL, si `artisan` n'est pas disponible :
 
 ```sql
 SELECT 'articles' t, count(*) FROM articles
@@ -125,6 +135,29 @@ find storage/app/public -type f | wc -l
 - `APP_ENV=staging` exactement : c'est ce qui active l'aperçu `?design=v2` et la page `/_design/charte`.
 - E-mails coupés (`MAIL_MAILER=log`) pour ne rien envoyer aux vrais auteurs.
 - Le rafraîchir depuis une sauvegarde récente avant chaque recette.
+
+## 6 bis. Répéter le déploiement de la refonte sur le staging
+
+À faire sur le staging fraîchement restauré (§ 4), **avant** de toucher la prod. C'est ici que les migrations de la refonte passent pour la première fois sur PostgreSQL avec les vraies données.
+
+```bash
+php artisan tinga:inventaire --save=inventaire-avant.json
+git fetch && git checkout main          # ou le tag de la version à déployer
+composer install --no-dev --optimize-autoloader
+php artisan migrate --pretend           # lire le SQL avant de l'appliquer
+php artisan migrate --force
+php artisan tinga:inventaire --compare=inventaire-avant.json   # aucune BAISSE attendue
+php artisan config:clear && php artisan route:clear && php artisan view:clear
+```
+
+Points à vérifier :
+- Les migrations `2026_12_*` sont additives, sauf `add_round_to_review_assignments` : elle remplace l'index unique (soumission, évaluateur) par (soumission, évaluateur, tour). Elle ne touche aucune ligne, mais doit passer sans erreur ici avant la prod.
+- `php artisan tinga:mots-de-passe-par-defaut` : aucun compte listé.
+- Activer le design : `DESIGN_V2=true` dans `.env`, puis `php artisan config:clear`. Retour arrière immédiat : `DESIGN_V2=false` + `config:clear`.
+- Rappels et relances : ajouter au cron `* * * * * cd /chemin/vers/tinga_journal && php artisan schedule:run >> /dev/null 2>&1` (voir `docs/notifications.md`). Sur le staging, garder `MAIL_MAILER=log`.
+- Recette : parcours de `docs/recette-design-v2.md` (public, soumission, évaluation, décision, publication, anglais, mobile).
+
+Le déploiement en prod reprend exactement la même séquence, précédé d'une sauvegarde (`scripts/backup.sh`) et du `php artisan down` / `up` si l'on veut couper le site pendant la migration.
 
 ## 7. Marquer la version en prod
 
@@ -153,5 +186,6 @@ Si la restauration est malgré tout nécessaire :
 - [ ] Sauvegarde complète de la prod faite et copiée hors du serveur
 - [ ] Restauration testée sur une autre machine, comptages identiques, PDF téléchargeables
 - [ ] Staging en place avec une copie des données
+- [ ] Déploiement de la refonte répété sur le staging (§ 6 bis) : migrations passées, inventaire sans baisse
 - [ ] Tag `prod-avant-design` poussé
 - [ ] Sauvegarde automatique quotidienne en place, avec copie hors serveur
