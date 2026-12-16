@@ -1010,5 +1010,8 @@
     "Vous recevez ce message car une demande de réinitialisation du mot de passe a été faite pour votre compte.": "You are receiving this email because we received a password reset request for your account.",
     "Réinitialiser mon mot de passe": "Reset my password",
     "Ce lien de réinitialisation expirera dans :count minutes.": "This password reset link will expire in :count minutes.",
-    "Si vous n'êtes pas à l'origine de cette demande, aucune action n'est requise.": "If you did not request a password reset, no further action is required."
+    "Si vous n'êtes pas à l'origine de cette demande, aucune action n'est requise.": "If you did not request a password reset, no further action is required.",
+    "À propos de :name": "About :name",
+    "Langues": "Languages",
+    "Français, anglais, allemand": "French, English, German"
 }

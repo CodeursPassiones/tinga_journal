@@ -33,7 +33,7 @@
             <div class="tg-ed-grid">
                 <x-tg.field name="type" label="Type *" as="select" :options="$types" :value="$issue->type" />
                 <x-tg.field name="volume_id" label="Volume *" as="select" :options="$volumeOptions" :value="$issue->volume_id" required />
-                <x-tg.field name="number" label="Numéro" type="number" min="1" max="9999" :value="$isNew ? null : $issue->number" help="Laissez vide pour une numérotation automatique." />
+                <x-tg.field name="number" label="Numéro" type="number" min="1" max="9999" :value="$issue->display_number" :help="$isNew ? 'Laissez vide pour une numérotation automatique.' : 'Affiché actuellement : N° '.\App\Support\IssueLabel::issueNumber($issue).'. Laissez vide pour ne pas le changer.'" />
                 <x-tg.field name="title" label="Titre *" :value="$issue->title" required maxlength="255" />
                 <x-tg.field name="publication_date" label="Date de parution" type="date" :value="$issue->publication_date ? substr((string) $issue->publication_date, 0, 10) : null" />
                 <x-tg.field name="published_label" label="Libellé de parution (ex. Décembre 2025)" :value="$issue->published_label" maxlength="100" />

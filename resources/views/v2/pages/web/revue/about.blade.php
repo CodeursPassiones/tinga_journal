@@ -7,7 +7,7 @@
 @section('banner')
     @include('v2.partials.pagehead', [
         'eyebrow' => __('La revue'),
-        'heading' => 'À propos de ' . tinga_setting('journal.name'),
+        'heading' => __('À propos de :name', ['name' => tinga_setting('journal.name')]),
         'crumbs' => [['label' => __('Accueil'), 'url' => route('home')], ['label' => __('La revue')]],
     ])
 @endsection
