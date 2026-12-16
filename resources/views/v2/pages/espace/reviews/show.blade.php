@@ -48,6 +48,17 @@
         </section>
     @endif
 
+    @if ($assignment->round > 1)
+        <p class="tg-wf-banner" role="status">{{ __('Tour d\'évaluation :n : relisez la version révisée du manuscrit.', ['n' => $assignment->round]) }}</p>
+        @if ($previous = $assignment->previousReview())
+            <section class="tg-wf-card" aria-labelledby="rv-prev">
+                <h2 id="rv-prev">@lang('Votre rapport précédent')</h2>
+                <p class="tg-help">{{ __('Rapport envoyé le :date : :verdict, :score/20.', ['date' => $previous->submitted_at->translatedFormat('j F Y'), 'verdict' => __(\App\Models\Review::VERDICTS[$previous->verdict] ?? ''), 'score' => $previous->score]) }}</p>
+                <h3>@lang('Commentaires pour l\'auteur')</h3><p class="tg-wf-text">{{ $previous->comment_author }}</p>
+            </section>
+        @endif
+    @endif
+
     @if ($assignment->canViewManuscript())
         <section class="tg-wf-card" aria-labelledby="rv-files">
             <h2 id="rv-files">@lang('Manuscrit anonymisé')</h2>

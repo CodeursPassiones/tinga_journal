@@ -60,7 +60,8 @@ class SubmissionAdminController extends Controller
             ->where(fn ($q) => $q->where('thread', SubmissionMessage::THREAD_AUTHOR)->orWhereNotNull('assignment_id'))
             ->update(['read_at' => now()]);
 
-        $assignedIds = $assignments->pluck('reviewer_id')->all();
+        $round = $submission->currentRound();
+        $assignedIds = $assignments->where('round', $round)->pluck('reviewer_id')->all();
         $candidates = User::role('reviewer')->where('status', User::STATUS_ACTIVE)
             ->whereNotIn('id', $assignedIds)->where('id', '!=', $submission->user_id)
             ->withCount(['reviewAssignments as load_count' => fn ($q) => $q->pending()])
@@ -73,6 +74,6 @@ class SubmissionAdminController extends Controller
 
         return view('v2.pages.admin.submissions.show', compact(
             'submission', 'files', 'events', 'assignments', 'authorMessages', 'reviewerMessages', 'candidates', 'issues'
-        ) + ['canDecide' => auth()->user()->hasRole('admin')]);
+        ) + ['round' => $round, 'canDecide' => auth()->user()->hasRole('admin')]);
     }
 }

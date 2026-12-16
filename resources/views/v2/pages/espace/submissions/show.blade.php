@@ -69,11 +69,14 @@
     @if ($reviews->isNotEmpty())
         <section class="tg-sb-card" aria-labelledby="sb-rev">
             <h2 id="sb-rev">@lang('Avis des évaluateurs (anonymes)')</h2>
-            @foreach ($reviews as $r)
+            @foreach ($reviews->groupBy('round') as $round => $group)
+              @if ($reviews->pluck('round')->unique()->count() > 1)<h3>{{ __('Tour d\'évaluation :n', ['n' => $round]) }}</h3>@endif
+              @foreach ($group as $r)
                 <article class="tg-wf-reviewer">
-                    <h3>{{ $r['label'] }} : {{ $r['verdict'] }}</h3>
+                    <h3>{{ __($r['label']) }} : {{ $r['verdict'] }}</h3>
                     <p class="tg-wf-text">{{ $r['comment'] }}</p>
                 </article>
+              @endforeach
             @endforeach
         </section>
     @endif

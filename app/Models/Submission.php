@@ -152,6 +152,12 @@ class Submission extends Model
         return $this->hasMany(ReviewAssignment::class);
     }
 
+    /** Tour d'évaluation en cours : 1, puis +1 à chaque version révisée déposée. */
+    public function currentRound(): int
+    {
+        return 1 + $this->events()->reorder()->where('type', 'revisions_submitted')->count();
+    }
+
     public function messages(): HasMany
     {
         return $this->hasMany(SubmissionMessage::class);
