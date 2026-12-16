@@ -28,6 +28,28 @@
         </form>
     </section>
 
+    <section class="tg-cp-card" aria-labelledby="cp-notifications-title" id="cp-notifications">
+        <h2 id="cp-notifications-title">Notifications</h2>
+        <p class="tg-help">Toutes les notifications apparaissent dans l'application. Choisissez celles que vous recevez aussi par courriel.</p>
+        <form method="post" action="{{ route('espace.account.notifications') }}">
+            @csrf
+            @foreach (\App\Support\Notifier::categoriesFor($user) as $key => $cat)
+                <fieldset class="tg-field">
+                    <legend class="tg-label">{{ $cat['label'] }}</legend>
+                    <p class="tg-help" id="np-{{ $key }}-help">{{ $cat['help'] }}</p>
+                    @if ($cat['mandatory'])
+                        <p>Toujours envoyée par courriel (notification obligatoire).</p>
+                    @else
+                        @php($current = ($user->notification_preferences[$key] ?? 'email') === 'app' ? 'app' : 'email')
+                        <label><input type="radio" name="prefs[{{ $key }}]" value="email" @checked($current === 'email') aria-describedby="np-{{ $key }}-help"> Courriel immédiat et dans l'application</label><br>
+                        <label><input type="radio" name="prefs[{{ $key }}]" value="app" @checked($current === 'app') aria-describedby="np-{{ $key }}-help"> Dans l'application seulement</label>
+                    @endif
+                </fieldset>
+            @endforeach
+            <div class="tg-cp-actions"><button class="tg-btn tg-btn-primary" type="submit">Enregistrer les préférences</button></div>
+        </form>
+    </section>
+
     <section class="tg-cp-card" aria-labelledby="cp-mdp">
         <h2 id="cp-mdp">Changer de mot de passe</h2>
         <form method="post" action="{{ route('espace.profile.password') }}" novalidate>

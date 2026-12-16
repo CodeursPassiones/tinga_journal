@@ -12,7 +12,8 @@ class Kernel extends ConsoleKernel
      */
     protected function schedule(Schedule $schedule): void
     {
-        // $schedule->command('inspire')->hourly();
+        // Rappels d'échéance (refonte H, #54) : chaque jour à 7 h. Voir docs/notifications.md.
+        $schedule->command('tinga:rappels')->dailyAt('07:00')->withoutOverlapping();
     }
 
     /**

@@ -47,6 +47,7 @@ class User extends Authenticatable implements MustVerifyEmail
         'invited_at',
         'accepted_terms_at',
         'locale',
+        'notification_preferences',
     ];
 
     /**
@@ -69,6 +70,7 @@ class User extends Authenticatable implements MustVerifyEmail
         'password' => 'hashed',
         'invited_at' => 'datetime',
         'accepted_terms_at' => 'datetime',
+        'notification_preferences' => 'array',
     ];
     /**
      * The storage format of the model's date columns.

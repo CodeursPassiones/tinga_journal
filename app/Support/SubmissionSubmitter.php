@@ -52,6 +52,7 @@ class SubmissionSubmitter
         }
 
         $this->notify($submission->refresh()->load('author', 'discipline'));
+        EditorialMailer::notify('submission_received', $submission);
 
         return $submission;
     }
