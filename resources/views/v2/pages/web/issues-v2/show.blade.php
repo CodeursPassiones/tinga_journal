@@ -6,7 +6,7 @@
     $tgIssn = tinga_setting('journal.issn');
 @endphp
 @section('title', $issue->title . ' (' . $tgLabel . ') | Tɩ́ɩ́ŋá')
-@section('description', \Illuminate\Support\Str::limit(trim(preg_replace('/\s+/', ' ', strip_tags($issue->description ?: $issue->typeLabel() . ' de la revue Tɩ́ɩ́ŋá'))), 160))
+@section('description', \Illuminate\Support\Str::limit(trim(preg_replace('/\s+/', ' ', strip_tags($issue->description ?: $issue->typeLabel() . __(' de la revue Tɩ́ɩ́ŋá')))), 160))
 @section('canonical', route('v2.issues.show', $issue->id))
 @if (! empty($preview))
     @section('robots', 'noindex,nofollow')
@@ -20,14 +20,14 @@
 @section('banner')
     @if (! empty($preview))
         <div class="tg-ed-banner" role="status">
-            <strong>Aperçu réservé à la rédaction.</strong>
-            Ce numéro est « {{ $issue->status === 'published' ? 'publié' : 'en brouillon' }} » ; le public ne voit que les articles publiés.
-            <a href="{{ route('admin.issues-v2.edit', $issue) }}">Retour à l'édition du numéro</a>
+            <strong>@lang('Aperçu réservé à la rédaction.')</strong>
+            {{ __('Ce numéro est « :status » ; le public ne voit que les articles publiés.', ['status' => $issue->status === 'published' ? __('publié') : __('en brouillon')]) }}
+            <a href="{{ route('admin.issues-v2.edit', $issue) }}">@lang('Retour à l\'édition du numéro')</a>
         </div>
     @endif
     <div class="tg-crumbs">
         <div class="tg-crumbs-in">
-            <x-tg.breadcrumb :items="[['label' => 'Accueil', 'url' => route('home')], ['label' => 'Publications', 'url' => route('v2.issues.index')], ['label' => $tgLabel]]" />
+            <x-tg.breadcrumb :items="[['label' => __('Accueil'), 'url' => route('home')], ['label' => __('Publications'), 'url' => route('v2.issues.index')], ['label' => $tgLabel]]" />
         </div>
     </div>
     <section class="tg-ihero">
@@ -41,10 +41,10 @@
                 @endif
                 <div class="tg-ihero-actions">
                     @if ($tgPdf)
-                        <a class="tg-btn tg-btn-primary" href="{{ $tgPdf }}">Télécharger le numéro complet (PDF{{ $tgSize ? ' · ' . $tgSize : '' }})</a>
+                        <a class="tg-btn tg-btn-primary" href="{{ $tgPdf }}">{{ __('Télécharger le numéro complet (PDF:size)', ['size' => $tgSize ? ' · ' . $tgSize : '']) }}</a>
                     @endif
                     @if ($issue->doi)
-                        <span>DOI : <a href="https://doi.org/{{ $issue->doi }}" target="_blank" rel="noopener">{{ $issue->doi }}</a></span>
+                        <span>@lang('DOI :') <a href="https://doi.org/{{ $issue->doi }}" target="_blank" rel="noopener">{{ $issue->doi }}</a></span>
                     @endif
                 </div>
             </div>
@@ -52,10 +52,11 @@
     </section>
 @endsection
 @section('web-content')
+    @include('v2.partials.fr-only')
     <div class="tg-wrap">
         <div class="tg-layout-side">
             <div class="tg-toc">
-                <h2 class="tg-sec">Sommaire</h2>
+                <h2 class="tg-sec">@lang('Sommaire')</h2>
                 @forelse ($groups as $discipline => $items)
                     <h2 class="tg-toc-group">{{ $discipline }}</h2>
                     <ol>
@@ -70,36 +71,36 @@
                                     </p>
                                 </div>
                                 @if ($article->toc_pdf)
-                                    <a class="tg-toc-pdf" href="{{ route('web.files.download', $article->toc_pdf->id) }}">PDF</a>
+                                    <a class="tg-toc-pdf" href="{{ route('web.files.download', $article->toc_pdf->id) }}">@lang('PDF')</a>
                                 @endif
                             </li>
                         @endforeach
                     </ol>
                 @empty
-                    <p class="tg-empty">Aucun article publié dans ce numéro pour le moment.</p>
+                    <p class="tg-empty">@lang('Aucun article publié dans ce numéro pour le moment.')</p>
                 @endforelse
             </div>
 
             <aside>
                 <div class="tg-box">
-                    <h2>Métadonnées du numéro</h2>
+                    <h2>@lang('Métadonnées du numéro')</h2>
                     <dl>
-                        <dt>Type</dt><dd><strong>{{ $issue->typeLabel() }}</strong></dd>
-                        <dt>Volume / Numéro</dt><dd><strong>{{ $issue->volume ? $issue->volume->title . ' · ' : '' }}{{ $issue->title }}</strong></dd>
-                        <dt>Date de parution</dt><dd><strong>{{ \App\Support\IssueLabel::parution($issue) }}</strong></dd>
+                        <dt>@lang('Type')</dt><dd><strong>{{ $issue->typeLabel() }}</strong></dd>
+                        <dt>@lang('Volume / Numéro')</dt><dd><strong>{{ $issue->volume ? $issue->volume->title . ' · ' : '' }}{{ $issue->title }}</strong></dd>
+                        <dt>@lang('Date de parution')</dt><dd><strong>{{ \App\Support\IssueLabel::parution($issue) }}</strong></dd>
                         @if ($issue->director)
-                            <dt>Directeur du numéro</dt><dd><strong>{{ $issue->director }}</strong></dd>
+                            <dt>@lang('Directeur du numéro')</dt><dd><strong>{{ $issue->director }}</strong></dd>
                         @endif
-                        <dt>Articles</dt><dd><strong>{{ $articleCount }}</strong></dd>
+                        <dt>@lang('Articles')</dt><dd><strong>{{ $articleCount }}</strong></dd>
                         @if ($tgIssn)
                             <dt>ISSN</dt><dd><strong>{{ $tgIssn }}</strong></dd>
                         @endif
                         @if ($issue->doi)
-                            <dt>DOI</dt><dd><a href="https://doi.org/{{ $issue->doi }}" target="_blank" rel="noopener">{{ $issue->doi }}</a></dd>
+                            <dt>@lang('DOI')</dt><dd><a href="https://doi.org/{{ $issue->doi }}" target="_blank" rel="noopener">{{ $issue->doi }}</a></dd>
                         @endif
                     </dl>
                     @if ($tgPdf)
-                        <a class="tg-btn tg-btn-primary" style="margin:18px 0 0" href="{{ $tgPdf }}">Numéro complet</a>
+                        <a class="tg-btn tg-btn-primary" style="margin:18px 0 0" href="{{ $tgPdf }}">@lang('Numéro complet')</a>
                     @endif
                 </div>
             </aside>

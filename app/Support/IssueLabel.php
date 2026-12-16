@@ -73,6 +73,6 @@ class IssueLabel
             return '';
         }
 
-        return Str::ucfirst(Carbon::parse($issue->publication_date)->locale('fr')->translatedFormat('F Y'));
+        return Str::ucfirst(Carbon::parse($issue->publication_date)->locale(app()->getLocale())->translatedFormat('F Y'));
     }
 }

@@ -26,10 +26,10 @@ class AccountInvitations
             now()->addDays(self::VALID_DAYS),
             ['user' => $user->id, 't' => $user->invited_at->timestamp]
         );
-        $role = $user->roles->pluck('name')->map(fn ($r) => User::ROLE_LABELS[$r] ?? $r)->implode(', ');
+        $role = $user->roles->pluck('name')->map(fn ($r) => __(User::ROLE_LABELS[$r] ?? $r))->implode(', ');
 
         try {
-            Mail::to($user->email)->send(new AccountInvitation($user, $url, $role));
+            Mail::to($user)->send(new AccountInvitation($user, $url, $role));
 
             return true;
         } catch (\Throwable $e) {

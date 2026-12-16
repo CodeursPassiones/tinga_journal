@@ -16,14 +16,14 @@ class SubmissionDecisionNotice extends Mailable
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: 'Décision sur votre soumission '.$this->submission->matricule.' - Tɩ́ɩ́ŋá');
+        return new Envelope(subject: __('Décision sur votre soumission :matricule - Tɩ́ɩ́ŋá', ['matricule' => $this->submission->matricule]));
     }
 
     public function content(): Content
     {
         return new Content(text: 'emails.submission-decision', with: [
             'url' => route('espace.submissions.show', $this->submission),
-            'label' => Submission::DECISIONS[$this->decision] ?? $this->decision,
+            'label' => __(Submission::DECISIONS[$this->decision] ?? $this->decision),
         ]);
     }
 }

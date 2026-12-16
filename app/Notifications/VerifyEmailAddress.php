@@ -22,11 +22,11 @@ class VerifyEmailAddress extends VerifyEmail
     protected function buildMailMessage($url)
     {
         return (new MailMessage)
-            ->subject('Confirmez votre adresse électronique - Tɩ́ɩ́ŋá')
-            ->greeting('Bonjour,')
-            ->line('Merci de votre inscription à la revue Tɩ́ɩ́ŋá. Confirmez votre adresse électronique pour activer votre compte.')
-            ->action('Confirmer mon adresse', $url)
-            ->line('Ce lien est valable 48 heures. Si vous n\'êtes pas à l\'origine de cette inscription, ignorez ce message.')
-            ->salutation('La rédaction de Tɩ́ɩ́ŋá');
+            ->subject(__('Confirmez votre adresse électronique - Tɩ́ɩ́ŋá'))
+            ->greeting(__('Bonjour,'))
+            ->line(__('Merci de votre inscription à la revue Tɩ́ɩ́ŋá. Confirmez votre adresse électronique pour activer votre compte.'))
+            ->action(__('Confirmer mon adresse'), $url)
+            ->line(__('Ce lien est valable 48 heures. Si vous n\'êtes pas à l\'origine de cette inscription, ignorez ce message.'))
+            ->salutation(__('La rédaction de Tɩ́ɩ́ŋá'));
     }
 }

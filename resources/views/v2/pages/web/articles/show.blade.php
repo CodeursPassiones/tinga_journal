@@ -67,9 +67,9 @@
     <div class="tg-crumbs">
         <div class="tg-crumbs-in">
             <x-tg.breadcrumb :items="[
-                ['label' => 'Accueil', 'url' => route('home')],
-                ['label' => 'Publications', 'url' => \App\Support\Menu::url('v2.issues.index', 'web.volumes.list')],
-                ['label' => 'Article'],
+                ['label' => __('Accueil'), 'url' => route('home')],
+                ['label' => __('Publications'), 'url' => \App\Support\Menu::url('v2.issues.index', 'web.volumes.list')],
+                ['label' => __('Article')],
             ]" />
         </div>
     </div>
@@ -80,13 +80,13 @@
         $tgFiles = $article->files;
         $tgMainFile = $tgFiles->first(fn ($f) => str_ends_with(strtolower($f->path ?? ''), '.pdf')) ?? $tgFiles->first();
         $tgKeywords = collect(preg_split('/\s*[,;]\s*/u', (string) $article->keywords))->filter()->values();
-        $tgDate = \Carbon\Carbon::parse($article->publication_date)->locale('fr');
+        $tgDate = \Carbon\Carbon::parse($article->publication_date)->locale(app()->getLocale());
         $tgAuthors = \App\Support\ArticleCitation::authors($article);
         $tgCite = filled($article->citation) ? null : \App\Support\ArticleCitation::apa($article);
         $tgIssue = $article->issue;
         $tgIssuePublic = $tgIssue->status === \App\Models\Issue::STATUS_PUBLISHED;
-        $tgLangLabel = config('tinga.article_languages.' . ($article->language ?: 'fr'), 'Français');
-        $tgFmt = fn ($d) => \Carbon\Carbon::parse($d)->locale('fr')->isoFormat('D MMM YYYY');
+        $tgLangLabel = config('tinga.article_languages.' . ($article->language ?: 'fr'), __('Français'));
+        $tgFmt = fn ($d) => \Carbon\Carbon::parse($d)->locale(app()->getLocale())->isoFormat('D MMM YYYY');
         $tgPublic = $article->isPublished();
     @endphp
     <article class="tg-article">
@@ -94,18 +94,28 @@
             @if ($article->discipline)
                 <x-tg.badge>{{ $article->discipline->name }}</x-tg.badge>
             @endif
-            <span>Article de recherche{{ $article->received_at ? ' · Reçu le ' . $tgFmt($article->received_at) : '' }}{{ $article->accepted_at ? ' · Accepté le ' . $tgFmt($article->accepted_at) : '' }}</span>
-            <span>Publié le {{ $tgDate->isoFormat('D MMMM YYYY') }}</span>
+            <span>{{ __('Article de recherche') }}{{ $article->received_at ? ' · ' . __('Reçu le :date', ['date' => $tgFmt($article->received_at)]) : '' }}{{ $article->accepted_at ? ' · ' . __('Accepté le :date', ['date' => $tgFmt($article->accepted_at)]) : '' }}</span>
+            <span>{{ __('Publié le :date', ['date' => $tgDate->isoFormat('D MMMM YYYY')]) }}</span>
             @auth
                 @if ($article->status === 'PUBLISHED')
-                    <a class="tg-hidebtn" href="{{ route('admin.articles.hide', $article->id) }}">Cacher</a>
+                    <a class="tg-hidebtn" href="{{ route('admin.articles.hide', $article->id) }}">@lang('Cacher')</a>
                 @endif
             @endauth
         </div>
 
-        <h1>{{ $article->title }}</h1>
-        @if ($article->title_en)
-            <p class="tg-title-en" lang="en">{{ $article->title_en }}</p>
+        @if (\App\Support\Locale::isEnglish())
+            @if ($article->title_en)
+                <h1 lang="en">{{ $article->title_en }}</h1>
+                <p class="tg-title-en" lang="fr">{{ $article->title }}</p>
+            @else
+                <h1 lang="fr">{{ $article->title }}</h1>
+                <p class="tg-muted tg-fr-only">@lang('Disponible en français uniquement')</p>
+            @endif
+        @else
+            <h1>{{ $article->title }}</h1>
+            @if ($article->title_en)
+                <p class="tg-title-en" lang="en">{{ $article->title_en }}</p>
+            @endif
         @endif
 
         @if ($tgAuthors->isNotEmpty())
@@ -115,7 +125,7 @@
                         <strong>{{ $author['full'] }}</strong>
                         @if ($author['affiliation']){{ $author['affiliation'] }}@endif
                         @if ($author['orcid'])
-                            <span class="tg-author-orcid">ORCID <a href="https://orcid.org/{{ $author['orcid'] }}" target="_blank" rel="noopener">{{ $author['orcid'] }}</a></span>
+                            <span class="tg-author-orcid">@lang('ORCID') <a href="https://orcid.org/{{ $author['orcid'] }}" target="_blank" rel="noopener">{{ $author['orcid'] }}</a></span>
                         @endif
                     </div>
                 @endforeach
@@ -124,21 +134,39 @@
 
         <div class="tg-layout-side">
             <div>
-                <div class="tg-block">
-                    <h2>Résumé</h2>
-                    <div class="tg-rich">{!! $article->abstract !!}</div>
-                </div>
-
-                @if ($article->en_abstract)
-                    <div class="tg-block tg-block-en">
-                        <h2>Abstract</h2>
-                        <div class="tg-rich" lang="en">{!! $article->en_abstract !!}</div>
+                @if (\App\Support\Locale::isEnglish())
+                    @if ($article->en_abstract)
+                        <div class="tg-block tg-block-en">
+                            <h2>@lang('Abstract')</h2>
+                            <div class="tg-rich" lang="en">{!! $article->en_abstract !!}</div>
+                        </div>
+                    @endif
+                    @if ($article->abstract)
+                        <div class="tg-block">
+                            <h2>{{ $article->en_abstract ? __('Résumé (en français)') : __('Abstract') }}</h2>
+                            @unless ($article->en_abstract)
+                                <p class="tg-muted tg-fr-only">@lang('Traduction anglaise non disponible : résumé affiché en français.')</p>
+                            @endunless
+                            <div class="tg-rich" lang="fr">{!! $article->abstract !!}</div>
+                        </div>
+                    @endif
+                @else
+                    <div class="tg-block">
+                        <h2>@lang('Résumé')</h2>
+                        <div class="tg-rich">{!! $article->abstract !!}</div>
                     </div>
+
+                    @if ($article->en_abstract)
+                        <div class="tg-block tg-block-en">
+                            <h2>@lang('Abstract')</h2>
+                            <div class="tg-rich" lang="en">{!! $article->en_abstract !!}</div>
+                        </div>
+                    @endif
                 @endif
 
                 @if ($tgKeywords->isNotEmpty())
                     <div class="tg-block">
-                        <h2>Mots-clés</h2>
+                        <h2>@lang('Mots-clés')</h2>
                         <div class="tg-chips">
                             @foreach ($tgKeywords as $keyword)
                                 <span class="tg-tag">{{ $keyword }}</span>
@@ -149,8 +177,8 @@
 
                 <div class="tg-cite">
                     <div class="tg-cite-bar">
-                        <h2>Comment citer cet article</h2>
-                        <button type="button" id="tg-copy-cite" hidden>Copier</button>
+                        <h2>@lang('Comment citer cet article')</h2>
+                        <button type="button" id="tg-copy-cite" hidden>@lang('Copier')</button>
                     </div>
                     @if ($tgCite)
                         <p class="tg-cite-text" id="tg-cite-text">{!! $tgCite['html'] !!}</p>
@@ -161,17 +189,17 @@
 
                 @if ($article->references)
                     <div class="tg-block">
-                        <h2>Références</h2>
+                        <h2>@lang('Références')</h2>
                         <div class="tg-rich">{!! $article->references !!}</div>
                     </div>
                 @endif
 
                 @if ($article->prefix)
-                    <p><strong>Préfixe : </strong>{{ $article->prefix }}</p>
+                    <p><strong>@lang('Préfixe :') </strong>{{ $article->prefix }}</p>
                 @endif
                 @if ($article->comment)
                     <div class="tg-block">
-                        <h2>Commentaires</h2>
+                        <h2>@lang('Commentaires')</h2>
                         <div class="tg-rich">{!! $article->comment !!}</div>
                     </div>
                 @endif
@@ -180,14 +208,14 @@
             <aside>
                 <div class="tg-box">
                     @if ($tgMainFile)
-                        <a class="tg-btn tg-btn-primary" href="{{ route('web.files.download', $tgMainFile->id) }}">Télécharger le PDF</a>
+                        <a class="tg-btn tg-btn-primary" href="{{ route('web.files.download', $tgMainFile->id) }}">@lang('Télécharger le PDF')</a>
                     @endif
                     @if ($article->doi)
-                        <h2>Identifiant DOI</h2>
+                        <h2>@lang('Identifiant DOI')</h2>
                         <p style="margin:0 0 4px"><a href="https://doi.org/{{ $article->doi }}" target="_blank" rel="noopener" style="word-break:break-all;font-weight:600">https://doi.org/{{ $article->doi }}</a></p>
                     @endif
                     <dl>
-                        <dt>Publié dans</dt>
+                        <dt>@lang('Publié dans')</dt>
                         <dd>
                             @if ($tgIssuePublic)
                                 <a href="{{ route('v2.issues.show', $tgIssue->id) }}">{{ \App\Support\IssueLabel::long($tgIssue) }} ({{ \App\Support\IssueLabel::parution($tgIssue) }})</a>
@@ -196,31 +224,31 @@
                             @endif
                         </dd>
                         @if ($article->pages)
-                            <dt>Pages</dt>
+                            <dt>@lang('Pages')</dt>
                             <dd>{{ $article->pages }}</dd>
                         @endif
-                        <dt>Langue</dt>
-                        <dd>{{ $tgLangLabel }}@if ($article->en_abstract) (rés. EN)@endif</dd>
-                        <dt>Matricule</dt>
+                        <dt>@lang('Langue')</dt>
+                        <dd>{{ __($tgLangLabel) }}@if ($article->en_abstract) {{ __('(rés. EN)') }}@endif</dd>
+                        <dt>@lang('Matricule')</dt>
                         <dd>{{ $article->matricule }}</dd>
-                        <dt>Lien permanent</dt>
+                        <dt>@lang('Lien permanent')</dt>
                         <dd class="tg-permalink"><a href="{{ route('web.articles.show', $article->id) }}">{{ route('web.articles.show', $article->id) }}</a></dd>
                     </dl>
                 </div>
 
                 @if ($tgPublic)
                     <div class="tg-box">
-                        <h2>Exporter la référence</h2>
+                        <h2>@lang('Exporter la référence')</h2>
                         <div class="tg-exports">
-                            <a href="{{ route('v2.articles.bibtex', $article->id) }}" download>BibTeX</a>
-                            <a href="{{ route('v2.articles.ris', $article->id) }}" download>RIS</a>
+                            <a href="{{ route('v2.articles.bibtex', $article->id) }}" download>@lang('BibTeX')</a>
+                            <a href="{{ route('v2.articles.ris', $article->id) }}" download>@lang('RIS')</a>
                         </div>
                     </div>
                 @endif
 
                 @if ($tgFiles->isNotEmpty())
                     <div class="tg-box">
-                        <h2>Fichier(s) associé(s)</h2>
+                        <h2>@lang('Fichier(s) associé(s)')</h2>
                         <ul>
                             @foreach ($tgFiles as $file)
                                 <li><a href="{{ route('web.files.download', $file->id) }}">{{ $file->name }}</a></li>
@@ -230,9 +258,9 @@
                 @endif
 
                 <div class="tg-box">
-                    <h2>Articles similaires</h2>
+                    <h2>@lang('Articles similaires')</h2>
                     @if ($similors->isEmpty())
-                        <p class="tg-muted" style="margin:0">Aucun article similaire trouvé.</p>
+                        <p class="tg-muted" style="margin:0">@lang('Aucun article similaire trouvé.')</p>
                     @else
                         <ul>
                             @foreach ($similors as $simArticle)
@@ -261,7 +289,7 @@
             b.hidden = false;
             b.addEventListener('click', function () {
                 var txt = t.textContent.trim();
-                var done = function () { b.textContent = 'Copié'; setTimeout(function () { b.textContent = 'Copier'; }, 2000); };
+                var done = function () { b.textContent = {{ Illuminate\Support\Js::from(__('Copié')) }}; setTimeout(function () { b.textContent = {{ Illuminate\Support\Js::from(__('Copier')) }}; }, 2000); };
                 if (navigator.clipboard && navigator.clipboard.writeText) {
                     navigator.clipboard.writeText(txt).then(done);
                 } else {

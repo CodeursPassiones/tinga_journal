@@ -7,7 +7,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
     <meta property="og:site_name" content="Tɩ́ɩ́ŋá">
-    <meta property="og:locale" content="fr_FR">
+    <meta property="og:locale" content="{{ \App\Support\Design::enabled() && app()->getLocale() === 'en' ? 'en_US' : 'fr_FR' }}">
     <meta property="og:type" content="@yield('og_type', 'website')">
     <meta property="og:title" content="@yield('title', 'Tɩ́ɩ́ŋá - Revue Langues, Littératures, Arts et Culture')">
     <meta property="og:description" content="@yield('description', 'Tɩ́ɩ́ŋá, revue scientifique du Laboratoire Langues, Littératures et Développement (LaLD).')">

@@ -10,50 +10,50 @@
         $locked = $review?->submitted_at !== null;
         $d = old() ? old() : ($review ? ['verdict' => $review->verdict, 'comment_author' => $review->comment_author, 'comment_confidential' => $review->comment_confidential, 'grid' => $review->grid ?? []] : []);
     @endphp
-    <p><a href="{{ route('espace.reviews.index') }}">&larr; Mes évaluations</a></p>
+    <p><a href="{{ route('espace.reviews.index') }}">&larr; @lang('Mes évaluations')</a></p>
     <p><span class="tg-sb-mat">{{ $submission->matricule }}</span> <span class="tg-st tg-st-blue">{{ $assignment->statusLabel() }}</span></p>
     <h1>{{ $submission->title }}</h1>
-    <p class="tg-ad-lead">Échéance : {{ $assignment->due_at?->translatedFormat('j F Y') ?? 'non fixée' }}@if ($assignment->isLate()) <span class="tg-wf-days is-late">(en retard)</span>@endif</p>
+    <p class="tg-ad-lead">{{ __('Échéance : :date', ['date' => $assignment->due_at?->translatedFormat('j F Y') ?? __('non fixée')]) }}@if ($assignment->isLate()) <span class="tg-wf-days is-late">@lang('(en retard)')</span>@endif</p>
 
     @unless ($assignment->submissionOpen())
-        <p class="tg-wf-banner" role="status">Ce dossier n'est plus en évaluation : les actions sont fermées.</p>
+        <p class="tg-wf-banner" role="status">@lang('Ce dossier n\'est plus en évaluation : les actions sont fermées.')</p>
     @endunless
 
     <section class="tg-wf-card" aria-labelledby="rv-meta">
-        <h2 id="rv-meta">Article à évaluer</h2>
+        <h2 id="rv-meta">@lang('Article à évaluer')</h2>
         <dl class="tg-sb-dl">
-            <dt>Titre en anglais</dt><dd>{{ $submission->title_en }}</dd>
-            <dt>Type</dt><dd>{{ \App\Models\Submission::ARTICLE_TYPES[$submission->article_type] ?? '-' }}</dd>
-            <dt>Discipline</dt><dd>{{ $submission->discipline?->name ?? '-' }}</dd>
-            <dt>Langue</dt><dd>{{ \App\Models\Submission::languages()[$submission->language] ?? '-' }}</dd>
-            <dt>Résumé</dt><dd>{{ $submission->abstract }}</dd>
-            <dt>Abstract</dt><dd>{{ $submission->abstract_en }}</dd>
-            <dt>Mots-clés</dt><dd>{{ $submission->keywords }} / {{ $submission->keywords_en }}</dd>
+            <dt>@lang('Titre en anglais')</dt><dd>{{ $submission->title_en }}</dd>
+            <dt>@lang('Type')</dt><dd>{{ __(\App\Models\Submission::ARTICLE_TYPES[$submission->article_type] ?? '-') }}</dd>
+            <dt>@lang('Discipline')</dt><dd>{{ $submission->discipline?->name ?? '-' }}</dd>
+            <dt>@lang('Langue')</dt><dd>{{ __(\App\Models\Submission::languages()[$submission->language] ?? '-') }}</dd>
+            <dt>@lang('Résumé')</dt><dd>{{ $submission->abstract }}</dd>
+            <dt>@lang('Abstract')</dt><dd>{{ $submission->abstract_en }}</dd>
+            <dt>@lang('Mots-clés')</dt><dd>{{ $submission->keywords }} / {{ $submission->keywords_en }}</dd>
         </dl>
     </section>
 
     @if ($assignment->isAwaitingResponse() && $assignment->submissionOpen())
         <section class="tg-wf-card" aria-labelledby="rv-answer">
-            <h2 id="rv-answer">Votre réponse à l'invitation</h2>
+            <h2 id="rv-answer">@lang('Votre réponse à l\'invitation')</h2>
             <form method="post" action="{{ route('espace.reviews.respond', $assignment) }}">@csrf
                 <fieldset class="tg-radios">
-                    <legend>Acceptez-vous d'évaluer cet article ?</legend>
-                    <label><input type="radio" name="answer" value="accept" required> J'accepte</label>
-                    <label><input type="radio" name="answer" value="decline"> Je décline</label>
+                    <legend>@lang('Acceptez-vous d\'évaluer cet article ?')</legend>
+                    <label><input type="radio" name="answer" value="accept" required> @lang('J\'accepte')</label>
+                    <label><input type="radio" name="answer" value="decline"> @lang('Je décline')</label>
                 </fieldset>
-                <div class="tg-field"><label class="tg-label" for="rv-reason">Motif du refus (obligatoire si vous déclinez)</label>
+                <div class="tg-field"><label class="tg-label" for="rv-reason">@lang('Motif du refus (obligatoire si vous déclinez)')</label>
                     <textarea class="tg-input" id="rv-reason" name="reason" rows="3" maxlength="2000"></textarea></div>
-                <button class="tg-btn tg-btn-primary" type="submit">Envoyer ma réponse</button>
+                <button class="tg-btn tg-btn-primary" type="submit">@lang('Envoyer ma réponse')</button>
             </form>
         </section>
     @endif
 
     @if ($assignment->canViewManuscript())
         <section class="tg-wf-card" aria-labelledby="rv-files">
-            <h2 id="rv-files">Manuscrit anonymisé</h2>
+            <h2 id="rv-files">@lang('Manuscrit anonymisé')</h2>
             <ul class="tg-sb-files">
                 @foreach ($manuscripts as $f)
-                    <li><a href="{{ route('espace.reviews.manuscript', [$assignment, $f]) }}">Manuscrit anonymisé, version {{ $f->version }}</a> <small>{{ $f->sizeLabel() }}</small></li>
+                    <li><a href="{{ route('espace.reviews.manuscript', [$assignment, $f]) }}">{{ __('Manuscrit anonymisé, version :version', ['version' => $f->version]) }}</a> <small>{{ $f->sizeLabel() }}</small></li>
                 @endforeach
             </ul>
         </section>
@@ -61,39 +61,39 @@
 
     @if ($assignment->canReview() || $locked)
         <section class="tg-wf-card" aria-labelledby="rv-form">
-            <h2 id="rv-form">Rapport d'évaluation</h2>
+            <h2 id="rv-form">@lang('Rapport d\'évaluation')</h2>
             @if ($locked)
-                <p class="tg-help">Rapport envoyé le {{ $review->submitted_at->translatedFormat('j F Y') }} : {{ \App\Models\Review::VERDICTS[$review->verdict] ?? '' }}, {{ $review->score }}/20.</p>
+                <p class="tg-help">{{ __('Rapport envoyé le :date : :verdict, :score/20.', ['date' => $review->submitted_at->translatedFormat('j F Y'), 'verdict' => __(\App\Models\Review::VERDICTS[$review->verdict] ?? ''), 'score' => $review->score]) }}</p>
             @else
-                <p class="tg-help">Ne mentionnez pas votre identité dans vos commentaires. Enregistrez un brouillon, puis envoyez : l'envoi est définitif.</p>
+                <p class="tg-help">@lang('Ne mentionnez pas votre identité dans vos commentaires. Enregistrez un brouillon, puis envoyez : l\'envoi est définitif.')</p>
             @endif
             <form method="post" action="{{ route('espace.reviews.save', $assignment) }}" novalidate>@csrf
-                <h3>Grille d'évaluation (1 = insuffisant, 5 = excellent)</h3>
+                <h3>@lang('Grille d\'évaluation (1 = insuffisant, 5 = excellent)')</h3>
                 @foreach (\App\Models\Review::CRITERIA as $key => $label)
                     <fieldset class="tg-wf-grade">
-                        <legend>{{ $label }}</legend>
+                        <legend>{{ __($label) }}</legend>
                         @foreach (range(1, 5) as $n)
                             <label><input type="radio" name="grid[{{ $key }}]" value="{{ $n }}" @checked((int) ($d['grid'][$key] ?? 0) === $n) @disabled($locked)> {{ $n }}</label>
                         @endforeach
                     </fieldset>
                 @endforeach
 
-                <div class="tg-field"><label class="tg-label" for="rv-verdict">Recommandation</label>
+                <div class="tg-field"><label class="tg-label" for="rv-verdict">@lang('Recommandation')</label>
                     <select class="tg-input" id="rv-verdict" name="verdict" @disabled($locked)>
-                        <option value="">Choisir…</option>
+                        <option value="">@lang('Choisir…')</option>
                         @foreach (\App\Models\Review::VERDICTS as $code => $label)
-                            <option value="{{ $code }}" @selected(($d['verdict'] ?? null) === $code)>{{ $label }}</option>
+                            <option value="{{ $code }}" @selected(($d['verdict'] ?? null) === $code)>{{ __($label) }}</option>
                         @endforeach
                     </select></div>
-                <div class="tg-field"><label class="tg-label" for="rv-ca">Commentaires pour l'auteur</label>
+                <div class="tg-field"><label class="tg-label" for="rv-ca">@lang('Commentaires pour l\'auteur')</label>
                     <textarea class="tg-input" id="rv-ca" name="comment_author" rows="8" maxlength="10000" @disabled($locked)>{{ $d['comment_author'] ?? '' }}</textarea></div>
-                <div class="tg-field"><label class="tg-label" for="rv-cc">Commentaires confidentiels pour la rédaction</label>
+                <div class="tg-field"><label class="tg-label" for="rv-cc">@lang('Commentaires confidentiels pour la rédaction')</label>
                     <textarea class="tg-input" id="rv-cc" name="comment_confidential" rows="4" maxlength="10000" @disabled($locked)>{{ $d['comment_confidential'] ?? '' }}</textarea>
-                    <p class="tg-help">Jamais communiqués à l'auteur.</p></div>
+                    <p class="tg-help">@lang('Jamais communiqués à l\'auteur.')</p></div>
                 @unless ($locked)
                     <div class="tg-wf-inline">
-                        <button class="tg-btn tg-btn-outline" type="submit" name="action" value="draft" formnovalidate>Enregistrer le brouillon</button>
-                        <button class="tg-btn tg-btn-primary" type="submit" name="action" value="submit">Envoyer le rapport (définitif)</button>
+                        <button class="tg-btn tg-btn-outline" type="submit" name="action" value="draft" formnovalidate>@lang('Enregistrer le brouillon')</button>
+                        <button class="tg-btn tg-btn-primary" type="submit" name="action" value="submit">@lang('Envoyer le rapport (définitif)')</button>
                     </div>
                 @endunless
             </form>
@@ -102,14 +102,14 @@
 
     @if ($assignment->status !== 'declined')
         <section class="tg-wf-card" aria-labelledby="messages">
-            <h2 id="messages">Échanges avec la rédaction</h2>
+            <h2 id="messages">@lang('Échanges avec la rédaction')</h2>
             @include('v2.pages.espace.partials.thread', [
                 'messages' => $messages,
                 'mine' => fn ($m) => $m->user_id === auth()->id(),
-                'labeler' => fn ($m) => $m->user_id === auth()->id() ? 'Vous' : 'Rédaction',
+                'labeler' => fn ($m) => $m->user_id === auth()->id() ? __('Vous') : __('Rédaction'),
                 'action' => route('espace.reviews.messages', $assignment),
                 'fieldId' => 'rv-msg',
-                'legend' => 'Message à la rédaction',
+                'legend' => __('Message à la rédaction'),
             ])
         </section>
     @endif

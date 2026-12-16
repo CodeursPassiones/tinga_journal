@@ -132,8 +132,8 @@ class IssuePublisher
             foreach ($users as $user) {
                 Notifier::send(
                     $user, 'suivi', 'issue_published',
-                    'Numéro publié : '.$label,
-                    'Votre article « '.$article->title.' » est publié dans le numéro « '.$label.' » de la revue Tɩ́ɩ́ŋá.',
+                    fn () => __('Numéro publié : :label', ['label' => $label]),
+                    fn () => __('Votre article « :title » est publié dans le numéro « :label » de la revue Tɩ́ɩ́ŋá.', ['title' => $article->title, 'label' => $label]),
                     $url, null, filled($user->email), 'issue:'.$issue->id.':article:'.$article->id
                 );
             }

@@ -250,3 +250,7 @@
   .tg-v2 .tg-table { display: block; overflow-x: auto; }
   .tg-v2 .tg-topbar-in { font-size: 11.5px; }
 }
+
+/* Lot J : mention « disponible en français uniquement » */
+.tg-v2 .tg-fr-only { margin: 0 auto 16px; max-width: var(--tg-wrap, 1160px); padding: 0 16px; font-size: .85rem; color: var(--tg-gris); font-style: italic; }
+.tg-v2 .tg-block .tg-fr-only, .tg-v2 .tg-article .tg-fr-only { padding: 0; margin: 0 0 8px; }

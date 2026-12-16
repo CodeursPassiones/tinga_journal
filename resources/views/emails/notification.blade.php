@@ -1,14 +1,14 @@
-Bonjour{{ $firstname ? ' '.$firstname : '' }},
+{!! $firstname ? __('Bonjour :name,', ['name' => $firstname]) : __('Bonjour,') !!}
 
 {{ $body }}
 @if ($url)
 
-Page concernée :
+@lang('Page concernée :')
 
 {{ $url }}
 @endif
 
-Vous pouvez choisir les notifications reçues par courriel dans « Mon compte » de votre espace.
+@lang('Vous pouvez choisir les notifications reçues par courriel dans « Mon compte » de votre espace.')
 
 --
-La rédaction de Tɩ́ɩ́ŋá
+@lang('La rédaction de Tɩ́ɩ́ŋá')

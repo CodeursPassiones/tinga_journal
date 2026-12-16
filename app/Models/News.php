@@ -79,6 +79,6 @@ class News extends Model
 
     public function categoryLabel(): string
     {
-        return self::CATEGORIES[$this->category] ?? self::CATEGORIES[self::CATEGORY_INSTITUTIONAL];
+        return __(self::CATEGORIES[$this->category] ?? self::CATEGORIES[self::CATEGORY_INSTITUTIONAL]);
     }
 }

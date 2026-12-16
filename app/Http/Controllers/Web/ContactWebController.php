@@ -39,13 +39,13 @@ class ContactWebController extends Controller
             'message' => ['required', 'string', 'max:5000'],
             'consent' => ['accepted'],
         ], [
-            'name.required' => 'Indiquez votre nom.',
-            'email.required' => 'Indiquez votre adresse électronique.',
-            'email.email' => 'Cette adresse électronique n\'est pas valide.',
-            'subject.required' => 'Indiquez le sujet de votre message.',
-            'message.required' => 'Écrivez votre message.',
-            'message.max' => 'Le message ne doit pas dépasser 5 000 caractères.',
-            'consent.accepted' => 'Vous devez accepter l\'enregistrement de votre message pour l\'envoyer.',
+            'name.required' => __('Indiquez votre nom.'),
+            'email.required' => __('Indiquez votre adresse électronique.'),
+            'email.email' => __('Cette adresse électronique n\'est pas valide.'),
+            'subject.required' => __('Indiquez le sujet de votre message.'),
+            'message.required' => __('Écrivez votre message.'),
+            'message.max' => __('Le message ne doit pas dépasser 5 000 caractères.'),
+            'consent.accepted' => __('Vous devez accepter l\'enregistrement de votre message pour l\'envoyer.'),
         ]);
 
         // Champ piège : un robot le remplit, un humain ne le voit pas. Réponse identique, rien n'est enregistré.
@@ -64,7 +64,7 @@ class ContactWebController extends Controller
         $to = tinga_setting('journal.email');
         if ($to) {
             try {
-                Mail::to($to)->send(new ContactMessageReceived($message));
+                Mail::to($to)->locale('fr')->send(new ContactMessageReceived($message));
             } catch (\Throwable $e) {
                 // Le message est déjà enregistré : l'échec d'envoi est journalisé sans bloquer le visiteur.
                 Log::error('Contact : échec de l\'envoi du courriel à la revue (message #'.$message->id.') : '.$e->getMessage());

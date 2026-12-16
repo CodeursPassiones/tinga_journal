@@ -74,7 +74,7 @@ class EditorialMailer
     }
 
     /** Envoie la même notification à toute la rédaction (sauf, éventuellement, l'auteur de l'action). */
-    private static function toStaff(string $event, string $title, string $body, string $url, bool $email = true, array $data = [], ?int $exceptUserId = null): void
+    private static function toStaff(string $event, string|\Closure $title, string|\Closure $body, string $url, bool $email = true, array $data = [], ?int $exceptUserId = null): void
     {
         foreach (Notifier::staff() as $staff) {
             if ($staff->id === $exceptUserId) {
@@ -90,29 +90,25 @@ class EditorialMailer
     {
         $s->loadMissing('author');
         // Les courriels (accusé de réception à l'auteur, avis à l'adresse de la revue) sont envoyés par SubmissionSubmitter.
-        Notifier::send($s->author, 'suivi', 'submission_received', 'Soumission reçue',
-            'Votre soumission '.self::ref($s).' a bien été reçue par la rédaction.',
+        Notifier::send($s->author, 'suivi', 'submission_received', fn () => __('Soumission reçue'),
+            fn () => __('Votre soumission :ref a bien été reçue par la rédaction.', ['ref' => self::ref($s)]),
             self::authorUrl($s), null, false, null, ['submission_id' => $s->id]);
 
-        self::toStaff('submission_received', 'Nouvelle soumission',
-            'Nouvelle soumission '.self::ref($s).' de '.$s->author->fullName().'.',
+        self::toStaff('submission_received', fn () => __('Nouvelle soumission'),
+            fn () => __('Nouvelle soumission :ref de :name.', ['ref' => self::ref($s), 'name' => $s->author->fullName()]),
             self::staffUrl($s), false, ['submission_id' => $s->id]);
     }
 
     private static function stageChanged(Submission $s, string $stage): void
     {
         $s->loadMissing('author');
-        $title = match ($stage) {
-            Submission::STAGE_IN_REVIEW => 'Votre article est en évaluation',
-            Submission::STAGE_WITHDRAWN => 'Soumission retirée',
-            default => null,
-        };
-        if ($title === null) {
+        if (! in_array($stage, [Submission::STAGE_IN_REVIEW, Submission::STAGE_WITHDRAWN], true)) {
             return;
         }
-        $body = $stage === Submission::STAGE_IN_REVIEW
-            ? 'Votre soumission '.self::ref($s).' est passée en évaluation par les pairs.'
-            : 'Votre soumission '.self::ref($s).' a été retirée par la rédaction.';
+        $title = fn () => $stage === Submission::STAGE_IN_REVIEW ? __('Votre article est en évaluation') : __('Soumission retirée');
+        $body = fn () => $stage === Submission::STAGE_IN_REVIEW
+            ? __('Votre soumission :ref est passée en évaluation par les pairs.', ['ref' => self::ref($s)])
+            : __('Votre soumission :ref a été retirée par la rédaction.', ['ref' => self::ref($s)]);
         Notifier::send($s->author, 'suivi', 'stage_changed', $title, $body, self::authorUrl($s), null, true, null, ['submission_id' => $s->id, 'stage' => $stage]);
     }
 
@@ -120,9 +116,9 @@ class EditorialMailer
     {
         $s->loadMissing('author');
         $decision = (string) $context['decision'];
-        $label = Submission::DECISIONS[$decision] ?? $decision;
-        $title = $decision === Submission::DECISION_REVISIONS ? 'Révisions demandées' : 'Décision sur votre soumission : '.mb_strtolower($label);
-        $body = 'La rédaction a pris une décision sur votre soumission '.self::ref($s).' : '.mb_strtolower($label).'.';
+        $label = fn () => mb_strtolower(__(Submission::DECISIONS[$decision] ?? $decision));
+        $title = fn () => $decision === Submission::DECISION_REVISIONS ? __('Révisions demandées') : __('Décision sur votre soumission : :label', ['label' => $label()]);
+        $body = fn () => __('La rédaction a pris une décision sur votre soumission :ref : :label.', ['ref' => self::ref($s), 'label' => $label()]);
 
         Notifier::send($s->author, 'decisions', 'decision', $title, $body, self::authorUrl($s),
             new SubmissionDecisionNotice($s, $decision, (string) ($context['message'] ?? '')),
@@ -133,9 +129,14 @@ class EditorialMailer
     {
         $assignment->loadMissing('reviewer', 'submission');
         $s = $assignment->submission;
-        $due = $assignment->due_at ? ' Échéance : '.$assignment->due_at->translatedFormat('j F Y').'.' : '';
-        $title = $reminder ? 'Rappel : invitation à évaluer un article' : 'Invitation à évaluer un article';
-        $body = ($reminder ? 'Rappel de la rédaction : l\'' : 'L\'').'article '.self::ref($s).' attend votre évaluation en double aveugle.'.$due;
+        $title = fn () => $reminder ? __('Rappel : invitation à évaluer un article') : __('Invitation à évaluer un article');
+        $body = function () use ($assignment, $reminder, $s) {
+            $due = $assignment->due_at ? ' '.__('Échéance : :date.', ['date' => $assignment->due_at->translatedFormat('j F Y')]) : '';
+
+            return ($reminder
+                ? __('Rappel de la rédaction : l\'article :ref attend votre évaluation en double aveugle.', ['ref' => self::ref($s)])
+                : __('L\'article :ref attend votre évaluation en double aveugle.', ['ref' => self::ref($s)])).$due;
+        };
 
         // Un évaluateur au compte pas encore activé reçoit déjà le courriel d'activation : notification seule.
         $active = $assignment->reviewer->status === User::STATUS_ACTIVE;
@@ -150,24 +151,26 @@ class EditorialMailer
         $name = $assignment->reviewer->fullName();
         $accepted = $answer === 'accept';
         self::toStaff('reviewer_responded',
-            $accepted ? 'Invitation acceptée' : 'Invitation déclinée',
-            $name.($accepted ? ' a accepté' : ' a décliné').' l\'invitation à évaluer '.self::ref($s).'.',
+            fn () => $accepted ? __('Invitation acceptée') : __('Invitation déclinée'),
+            fn () => $accepted
+                ? __(':name a accepté l\'invitation à évaluer :ref.', ['name' => $name, 'ref' => self::ref($s)])
+                : __(':name a décliné l\'invitation à évaluer :ref.', ['name' => $name, 'ref' => self::ref($s)]),
             self::staffUrl($s), true, ['submission_id' => $s->id, 'assignment_id' => $assignment->id, 'answer' => $answer]);
     }
 
     private static function reviewSubmitted(Submission $s, ReviewAssignment $assignment): void
     {
         $assignment->loadMissing('reviewer');
-        self::toStaff('review_submitted', 'Évaluation rendue',
-            $assignment->reviewer->fullName().' a rendu son rapport sur '.self::ref($s).'.',
+        self::toStaff('review_submitted', fn () => __('Évaluation rendue'),
+            fn () => __(':name a rendu son rapport sur :ref.', ['name' => $assignment->reviewer->fullName(), 'ref' => self::ref($s)]),
             self::staffUrl($s), true, ['submission_id' => $s->id, 'assignment_id' => $assignment->id]);
     }
 
     private static function revisionsSubmitted(Submission $s, int $version): void
     {
         $s->loadMissing('author');
-        self::toStaff('revisions_submitted', 'Version révisée déposée',
-            $s->author->fullName().' a déposé la version révisée n° '.$version.' de '.self::ref($s).'.',
+        self::toStaff('revisions_submitted', fn () => __('Version révisée déposée'),
+            fn () => __(':name a déposé la version révisée n° :version de :ref.', ['name' => $s->author->fullName(), 'version' => $version, 'ref' => self::ref($s)]),
             self::staffUrl($s), true, ['submission_id' => $s->id, 'version' => $version]);
     }
 
@@ -181,13 +184,13 @@ class EditorialMailer
             if ($thread === 'reviewer') {
                 $assignment = $context['assignment'];
                 $assignment->loadMissing('reviewer');
-                Notifier::send($assignment->reviewer, 'messages', 'message_posted', 'Nouveau message de la rédaction',
-                    'La rédaction vous a écrit à propos de l\'article '.self::ref($s).'.',
+                Notifier::send($assignment->reviewer, 'messages', 'message_posted', fn () => __('Nouveau message de la rédaction'),
+                    fn () => __('La rédaction vous a écrit à propos de l\'article :ref.', ['ref' => self::ref($s)]),
                     self::reviewerUrl($assignment).'#messages', null, true, null, $data + ['assignment_id' => $assignment->id]);
             } else {
                 $s->loadMissing('author');
-                Notifier::send($s->author, 'messages', 'message_posted', 'Nouveau message de la rédaction',
-                    'La rédaction vous a écrit à propos de votre soumission '.self::ref($s).'.',
+                Notifier::send($s->author, 'messages', 'message_posted', fn () => __('Nouveau message de la rédaction'),
+                    fn () => __('La rédaction vous a écrit à propos de votre soumission :ref.', ['ref' => self::ref($s)]),
                     self::authorUrl($s).'#messages', null, true, null, $data);
             }
 
@@ -198,13 +201,13 @@ class EditorialMailer
         if ($from === 'reviewer') {
             $assignment = $context['assignment'];
             $assignment->loadMissing('reviewer');
-            $who = 'L\'évaluateur '.$assignment->reviewer->fullName();
+            $who = fn () => __('L\'évaluateur :name', ['name' => $assignment->reviewer->fullName()]);
             $data['assignment_id'] = $assignment->id;
         } else {
             $s->loadMissing('author');
-            $who = 'L\'auteur '.$s->author->fullName();
+            $who = fn () => __('L\'auteur :name', ['name' => $s->author->fullName()]);
         }
-        self::toStaff('message_posted', 'Nouveau message', $who.' a écrit à propos de '.self::ref($s).'.',
+        self::toStaff('message_posted', fn () => __('Nouveau message'), fn () => __(':who a écrit à propos de :ref.', ['who' => $who(), 'ref' => self::ref($s)]),
             self::staffUrl($s).($from === 'reviewer' ? '#evaluation-'.$assignment->id : '#messages-auteur'), true, $data, auth()->id());
     }
 }

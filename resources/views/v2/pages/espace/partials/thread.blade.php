@@ -7,7 +7,7 @@
             <p class="tg-wf-text">{{ $m->text }}</p>
         </article>
     @empty
-        <p class="tg-ad-empty">Aucun message pour le moment.</p>
+        <p class="tg-ad-empty">@lang('Aucun message pour le moment.')</p>
     @endforelse
 </div>
 <form method="post" action="{{ $action }}" class="tg-wf-form">
@@ -16,5 +16,5 @@
         <label class="tg-label" for="{{ $fieldId }}">{{ $legend }}</label>
         <textarea class="tg-input" id="{{ $fieldId }}" name="text" rows="4" maxlength="5000" required></textarea>
     </div>
-    <button class="tg-btn tg-btn-primary tg-btn-sm" type="submit">Envoyer</button>
+    <button class="tg-btn tg-btn-primary tg-btn-sm" type="submit">@lang('Envoyer')</button>
 </form>

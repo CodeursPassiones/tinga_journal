@@ -16,7 +16,7 @@ class SubmissionReceived extends Mailable
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: 'Accusé de réception : '.$this->submission->matricule);
+        return new Envelope(subject: __('Accusé de réception : :matricule', ['matricule' => $this->submission->matricule]));
     }
 
     public function content(): Content

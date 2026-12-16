@@ -73,14 +73,14 @@ class SubmissionSubmitter
     {
         $send = function ($to, $mailable, string $what) use ($submission) {
             try {
-                Mail::to($to)->send($mailable);
+                ($to instanceof \Illuminate\Contracts\Translation\HasLocalePreference ? Mail::to($to) : Mail::to($to)->locale('fr'))->send($mailable);
             } catch (\Throwable $e) {
                 report($e);
                 logger()->error('Soumission '.$submission->matricule.' : échec d\'envoi du courriel ('.$what.') : '.$e->getMessage());
             }
         };
 
-        $send($submission->author->email, new SubmissionReceived($submission), 'accusé de réception');
+        $send($submission->author, new SubmissionReceived($submission), 'accusé de réception');
         if ($journal = tinga_setting('journal.email')) {
             $send($journal, new SubmissionNotice($submission), 'notification à la revue');
         }

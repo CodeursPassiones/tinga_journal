@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Notifications\VerifyEmailAddress;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Contracts\Translation\HasLocalePreference;
 use App\Traits\InsensitiveLike;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -12,13 +13,20 @@ use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 use Spatie\Permission\Traits\HasRoles;
 
-class User extends Authenticatable implements MustVerifyEmail
+class User extends Authenticatable implements MustVerifyEmail, HasLocalePreference
 {
     use HasApiTokens;
     use HasFactory;
     use Notifiable;
     use HasRoles;
     use InsensitiveLike;
+
+    /** Langue des courriels et notifications (refonte J) : `users.locale`, sinon français. */
+    public function preferredLocale(): string
+    {
+        return \App\Support\Locale::forUser($this);
+    }
+
     /**
      * The attributes that are mass assignable.
      *
@@ -123,7 +131,7 @@ class User extends Authenticatable implements MustVerifyEmail
 
     public function statusLabel(): string
     {
-        return self::STATUSES[$this->status] ?? (string) $this->status;
+        return __(self::STATUSES[$this->status] ?? (string) $this->status);
     }
 
     public function isSuspended(): bool

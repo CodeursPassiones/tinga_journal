@@ -1,14 +1,14 @@
-Bonjour {{ $submission->author->firstname }},
+{!! __('Bonjour :name,', ['name' => $submission->author->firstname]) !!}
 
-La rédaction de la revue Tɩ́ɩ́ŋá a pris une décision sur votre soumission {{ $submission->matricule }} (« {{ $submission->title }} ») : {{ $label }}.
+{!! __('La rédaction de la revue Tɩ́ɩ́ŋá a pris une décision sur votre soumission :matricule (« :title ») : :label.', ['matricule' => $submission->matricule, 'title' => $submission->title, 'label' => $label]) !!}
 
-Message de la rédaction :
+@lang('Message de la rédaction :')
 
 {{ $messageText }}
 
-Vous pouvez consulter votre dossier à l'adresse suivante :
+@lang('Vous pouvez consulter votre dossier à l\'adresse suivante :')
 
 {{ $url }}
 
 --
-La rédaction de Tɩ́ɩ́ŋá
+@lang('La rédaction de Tɩ́ɩ́ŋá')

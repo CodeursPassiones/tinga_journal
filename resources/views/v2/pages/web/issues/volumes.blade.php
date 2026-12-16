@@ -1,14 +1,15 @@
 @extends(tg_layout('base'))
-@section('title', 'Volumes | Tɩ́ɩ́ŋá')
-@section('description', 'Tous les volumes de la revue Tɩ́ɩ́ŋá, classés par décennie.')
+@section('title', __('Volumes') . ' | Tɩ́ɩ́ŋá')
+@section('description', __('Tous les volumes de la revue Tɩ́ɩ́ŋá, classés par décennie.'))
 @section('banner')
     @include('v2.partials.pagehead', [
         'eyebrow' => 'Archives',
-        'heading' => 'Volumes',
-        'crumbs' => [['label' => 'Accueil', 'url' => route('home')], ['label' => 'Volumes']],
+        'heading' => __('Volumes'),
+        'crumbs' => [['label' => __('Accueil'), 'url' => route('home')], ['label' => __('Volumes')]],
     ])
 @endsection
 @section('web-content')
+    @include('v2.partials.fr-only')
     <div class="tg-wrap">
         <div class="tg-layout-side">
             <div>
@@ -23,7 +24,7 @@
                             </div>
                         </details>
                     @empty
-                        <p class="tg-empty">Aucun Volume publié</p>
+                        <p class="tg-empty">@lang('Aucun Volume publié')</p>
                     @endforelse
                 </div>
             </div>

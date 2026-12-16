@@ -61,7 +61,7 @@ class Issue extends Model
 
     public function typeLabel(): string
     {
-        return self::TYPES[$this->type] ?? self::TYPES[self::TYPE_PERIODICAL];
+        return __(self::TYPES[$this->type] ?? self::TYPES[self::TYPE_PERIODICAL]);
     }
 
     // protected $casts = [

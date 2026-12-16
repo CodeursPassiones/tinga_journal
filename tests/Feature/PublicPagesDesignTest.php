@@ -115,9 +115,8 @@ class PublicPagesDesignTest extends TestCase
         // Aucun lien mort et aucune page inexistante dans la navigation.
         $html = $response->getContent();
         $this->assertStringNotContainsString('href="#"', $html);
-        foreach (['English'] as $absent) {
-            $this->assertStringNotContainsString($absent, $html);
-        }
+        // Lot J : le sélecteur de langue est présent (lien GET vers la route `lang.switch`).
+        $this->assertStringContainsString('/langue/en', $html);
     }
 
     public function test_v2_statut_identique_a_v1_pour_toutes_les_pages(): void

@@ -8,7 +8,7 @@
 @endphp
 <link rel="stylesheet" href="{{ asset('assets/css/v2/issues.css') }}">
 @if ($currentIssue)
-    <h2 class="tg-sec">Numéro en cours</h2>
+    <h2 class="tg-sec">@lang('Numéro en cours')</h2>
     <div class="tg-current-issue">
         <a href="{{ route('v2.issues.show', $currentIssue->id) }}" tabindex="-1" aria-hidden="true">
             @include('v2.pages.web.issues-v2._cover', ['issue' => $currentIssue])
@@ -20,11 +20,11 @@
             @if ($currentIssue->description)
                 <p>{{ \Illuminate\Support\Str::limit($currentIssue->description, 220) }}</p>
             @endif
-            <a class="tg-more" href="{{ route('v2.issues.show', $currentIssue->id) }}">Voir le sommaire</a>
+            <a class="tg-more" href="{{ route('v2.issues.show', $currentIssue->id) }}">@lang('Voir le sommaire')</a>
         </div>
     </div>
     @if ($recentArticles->isNotEmpty())
-        <h2 class="tg-sec">Articles récents</h2>
+        <h2 class="tg-sec">@lang('Articles récents')</h2>
         <ul class="tg-arts">
             @foreach ($recentArticles as $a)
                 <li class="tg-arts-noimg">

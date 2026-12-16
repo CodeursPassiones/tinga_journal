@@ -29,11 +29,11 @@ class EventPresenter
     /** « 14–16 octobre 2026 », « 28 octobre – 2 novembre 2026 », « 5 novembre 2026 ». */
     public static function dateRange(Event $event): string
     {
-        $start = $event->starts_at?->copy()->locale('fr');
+        $start = $event->starts_at?->copy()->locale(app()->getLocale());
         if (! $start) {
             return '';
         }
-        $end = $event->ends_at?->copy()->locale('fr');
+        $end = $event->ends_at?->copy()->locale(app()->getLocale());
         if (! $end || $end->isSameDay($start)) {
             return $start->translatedFormat('j F Y');
         }
@@ -54,10 +54,10 @@ class EventPresenter
             return '';
         }
         if ($bytes >= 1048576) {
-            return number_format($bytes / 1048576, 1, ',', ' ').' Mo';
+            return number_format($bytes / 1048576, 1, __(','), __(' ')).' '.__('Mo');
         }
 
-        return max(1, (int) round($bytes / 1024)).' Ko';
+        return max(1, (int) round($bytes / 1024)).' '.__('Ko');
     }
 
     public static function fileUrl(?string $path): ?string

@@ -16,7 +16,7 @@ class SubmissionNotice extends Mailable
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: '[Soumission] '.$this->submission->matricule.' : '.$this->submission->title);
+        return new Envelope(subject: __('[Soumission] :matricule : :title', ['matricule' => $this->submission->matricule, 'title' => $this->submission->title]));
     }
 
     public function content(): Content

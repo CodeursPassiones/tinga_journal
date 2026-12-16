@@ -16,7 +16,7 @@ class AccountInvitation extends Mailable
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: 'Invitation à rejoindre la revue Tɩ́ɩ́ŋá');
+        return new Envelope(subject: __('Invitation à rejoindre la revue Tɩ́ɩ́ŋá'));
     }
 
     public function content(): Content

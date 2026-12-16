@@ -82,7 +82,7 @@ class SubmissionController extends Controller
         $submission->save();
 
         return redirect()->route('espace.submissions.step', [$submission, $request->input('action') === 'save' ? 1 : 2])
-            ->with('success', 'Brouillon enregistré.');
+            ->with('success', __('Brouillon enregistré.'));
     }
 
     public function step(Submission $submission, int $step)
@@ -129,7 +129,7 @@ class SubmissionController extends Controller
             app(SubmissionSubmitter::class)->submit($submission, $request->user());
 
             return redirect()->route('espace.submissions.show', $submission)
-                ->with('success', 'Votre soumission a été envoyée sous le matricule '.$submission->matricule.'. Un accusé de réception vous est adressé par courriel.');
+                ->with('success', __('Votre soumission a été envoyée sous le matricule :matricule. Un accusé de réception vous est adressé par courriel.', ['matricule' => $submission->matricule]));
         }
 
         if ($action === 'add_coauthor') {
@@ -254,10 +254,10 @@ class SubmissionController extends Controller
             'coauthors.*.orcid' => ['nullable', new Orcid()],
             'coauthors.*.order' => ['nullable', 'integer', 'min:1', 'max:99'],
         ], [
-            'coauthors.*.name.required' => 'Indiquez le nom de chaque co-auteur.',
-            'coauthors.*.email.required' => 'Indiquez le courriel de chaque co-auteur.',
-            'coauthors.*.email.email' => 'Un courriel de co-auteur n\'est pas valide.',
-            'coauthors.max' => 'Quinze co-auteurs au maximum.',
+            'coauthors.*.name.required' => __('Indiquez le nom de chaque co-auteur.'),
+            'coauthors.*.email.required' => __('Indiquez le courriel de chaque co-auteur.'),
+            'coauthors.*.email.email' => __('Un courriel de co-auteur n\'est pas valide.'),
+            'coauthors.max' => __('Quinze co-auteurs au maximum.'),
         ]);
         $v->validate();
 
@@ -294,21 +294,21 @@ class SubmissionController extends Controller
             $rules['manuscript'][0] = 'required';
         }
         $request->validate($rules, [
-            'manuscript.required' => 'Déposez votre manuscrit anonymisé.',
-            'manuscript.mimes' => 'Le manuscrit doit être au format DOC, DOCX ou PDF.',
+            'manuscript.required' => __('Déposez votre manuscrit anonymisé.'),
+            'manuscript.mimes' => __('Le manuscrit doit être au format DOC, DOCX ou PDF.'),
             'manuscript.max' => 'Le manuscrit ne doit pas dépasser '.round($cfg['manuscript']['max_kb'] / 1024).' Mo.',
-            'manuscript.uploaded' => 'Le manuscrit n\'a pas pu être envoyé (fichier trop volumineux ?).',
-            'title_page.mimes' => 'La page de titre doit être au format DOC, DOCX ou PDF.',
+            'manuscript.uploaded' => __('Le manuscrit n\'a pas pu être envoyé (fichier trop volumineux ?).'),
+            'title_page.mimes' => __('La page de titre doit être au format DOC, DOCX ou PDF.'),
             'title_page.max' => 'La page de titre ne doit pas dépasser '.round($cfg['title_page']['max_kb'] / 1024).' Mo.',
-            'supplementary.max' => 'Cinq fichiers complémentaires au maximum.',
-            'supplementary.*.mimes' => 'Un fichier complémentaire a un format non accepté.',
+            'supplementary.max' => __('Cinq fichiers complémentaires au maximum.'),
+            'supplementary.*.mimes' => __('Un fichier complémentaire a un format non accepté.'),
             'supplementary.*.max' => 'Un fichier complémentaire dépasse '.round($cfg['supplementary']['max_kb'] / 1024).' Mo.',
         ]);
 
         $existing = $submission->files()->where('type', SubmissionFile::TYPE_SUPPLEMENTARY)->count();
         $new = array_filter((array) $request->file('supplementary', []));
         if ($existing + count($new) > $cfg['supplementary']['max_count']) {
-            throw ValidationException::withMessages(['supplementary' => 'Cinq fichiers complémentaires au maximum.']);
+            throw ValidationException::withMessages(['supplementary' => __('Cinq fichiers complémentaires au maximum.')]);
         }
 
         foreach (['manuscript' => SubmissionFile::TYPE_MANUSCRIPT, 'title_page' => SubmissionFile::TYPE_TITLE_PAGE] as $field => $type) {
@@ -332,7 +332,7 @@ class SubmissionController extends Controller
         }
         $this->deleteFile($file);
 
-        return redirect()->route('espace.submissions.step', [$submission, 3])->with('success', 'Fichier supprimé.');
+        return redirect()->route('espace.submissions.step', [$submission, 3])->with('success', __('Fichier supprimé.'));
     }
 
     public function download(SubmissionFile $file)
@@ -376,12 +376,12 @@ class SubmissionController extends Controller
             'funding' => ['nullable', 'string', 'max:2000'],
         ];
         $data = $request->validate($rules, [
-            'original.accepted' => 'Confirmez l\'originalité du texte et sa non-soumission ailleurs.',
-            'anonymized.accepted' => 'Confirmez que le manuscrit est anonymisé.',
-            'rights.accepted' => 'Confirmez que vous disposez des droits sur le manuscrit.',
-            'terms.accepted' => 'Vous devez accepter les conditions d\'utilisation et la politique de confidentialité.',
-            'conflict.required' => 'Indiquez si vous avez un conflit d\'intérêts.',
-            'conflict_text.required' => 'Décrivez le conflit d\'intérêts.',
+            'original.accepted' => __('Confirmez l\'originalité du texte et sa non-soumission ailleurs.'),
+            'anonymized.accepted' => __('Confirmez que le manuscrit est anonymisé.'),
+            'rights.accepted' => __('Confirmez que vous disposez des droits sur le manuscrit.'),
+            'terms.accepted' => __('Vous devez accepter les conditions d\'utilisation et la politique de confidentialité.'),
+            'conflict.required' => __('Indiquez si vous avez un conflit d\'intérêts.'),
+            'conflict_text.required' => __('Décrivez le conflit d\'intérêts.'),
         ]);
 
         $out = [];
@@ -426,7 +426,7 @@ class SubmissionController extends Controller
         $this->authorizeOwner($submission);
         if ($submission->stage !== Submission::STAGE_RECEIVED) {
             return redirect()->route('espace.submissions.show', $submission)
-                ->withErrors(['withdraw' => 'Le retrait n\'est possible que tant que la soumission est à l\'étape « Reçue ».']);
+                ->withErrors(['withdraw' => __('Le retrait n\'est possible que tant que la soumission est à l\'étape « Reçue ».')]);
         }
 
         $submission->forceFill(['stage' => Submission::STAGE_WITHDRAWN, 'stage_changed_at' => now()])->save();
@@ -438,7 +438,7 @@ class SubmissionController extends Controller
             'data' => ['stage' => Submission::STAGE_WITHDRAWN],
         ]);
 
-        return redirect()->route('espace.submissions.show', $submission)->with('success', 'Votre soumission a été retirée.');
+        return redirect()->route('espace.submissions.show', $submission)->with('success', __('Votre soumission a été retirée.'));
     }
 
     public function destroy(Submission $submission): RedirectResponse
@@ -450,7 +450,7 @@ class SubmissionController extends Controller
         $submission->files->each(fn ($f) => Storage::disk(self::DISK)->delete($f->path));
         $submission->delete();
 
-        return redirect()->route('espace.submissions.index')->with('success', 'Brouillon supprimé.');
+        return redirect()->route('espace.submissions.index')->with('success', __('Brouillon supprimé.'));
     }
 
     // --- Droits -----------------------------------------------------------------------------
@@ -480,7 +480,7 @@ class SubmissionController extends Controller
         }
 
         return redirect()->route('espace.submissions.show', $submission)
-            ->withErrors(['locked' => 'Cette soumission a été envoyée : elle n\'est plus modifiable.']);
+            ->withErrors(['locked' => __('Cette soumission a été envoyée : elle n\'est plus modifiable.')]);
     }
 
     private static function splitKeywords(string $value): array
@@ -491,18 +491,18 @@ class SubmissionController extends Controller
     private function messages(): array
     {
         return [
-            'title.required' => 'Indiquez le titre de l\'article.',
-            'title_en.required' => 'Indiquez le titre en anglais.',
-            'abstract.required' => 'Rédigez le résumé en français.',
-            'abstract_en.required' => 'Rédigez l\'abstract en anglais.',
-            'keywords.required' => 'Indiquez les mots-clés en français.',
-            'keywords_en.required' => 'Indiquez les mots-clés en anglais.',
-            'discipline_id.required' => 'Choisissez une discipline.',
-            'discipline_id.exists' => 'Cette discipline n\'existe pas.',
-            'language.required' => 'Choisissez la langue de l\'article.',
-            'language.in' => 'Cette langue n\'est pas proposée.',
-            'article_type.required' => 'Choisissez le type d\'article.',
-            'article_type.in' => 'Ce type d\'article n\'est pas proposé.',
+            'title.required' => __('Indiquez le titre de l\'article.'),
+            'title_en.required' => __('Indiquez le titre en anglais.'),
+            'abstract.required' => __('Rédigez le résumé en français.'),
+            'abstract_en.required' => __('Rédigez l\'abstract en anglais.'),
+            'keywords.required' => __('Indiquez les mots-clés en français.'),
+            'keywords_en.required' => __('Indiquez les mots-clés en anglais.'),
+            'discipline_id.required' => __('Choisissez une discipline.'),
+            'discipline_id.exists' => __('Cette discipline n\'existe pas.'),
+            'language.required' => __('Choisissez la langue de l\'article.'),
+            'language.in' => __('Cette langue n\'est pas proposée.'),
+            'article_type.required' => __('Choisissez le type d\'article.'),
+            'article_type.in' => __('Ce type d\'article n\'est pas proposé.'),
         ];
     }
 }

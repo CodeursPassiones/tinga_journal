@@ -1,5 +1,5 @@
 @extends(tg_layout('base'))
-@section('title', 'Numéros | Tɩ́ɩ́ŋá')
+@section('title', __('Numéros') . ' | Tɩ́ɩ́ŋá')
 @section('description',
     'La revue Tɩ́ɩ́ŋá est le fruit d\'une initiative académique portée par le Laboratoire Langues,
     Littératures et Développement (LaLD)')
@@ -10,18 +10,19 @@
         'eyebrow' => 'Archives',
         'heading' => 'Numéros du Volume ' . $volume->year,
         'crumbs' => [
-            ['label' => 'Accueil', 'url' => route('home')],
-            ['label' => 'Volumes', 'url' => route('web.volumes.list')],
+            ['label' => __('Accueil'), 'url' => route('home')],
+            ['label' => __('Volumes'), 'url' => route('web.volumes.list')],
             ['label' => 'Volume ' . $volume->year],
         ],
     ])
 @endsection
 @section('web-content')
+    @include('v2.partials.fr-only')
     <div class="tg-wrap">
         <div class="tg-layout-side">
             <div>
                 @if ($result->isEmpty())
-                    <p class="tg-empty">Ce volume ne contient pas encore de numéro.</p>
+                    <p class="tg-empty">@lang('Ce volume ne contient pas encore de numéro.')</p>
                 @else
                     <div class="tg-acc">
                         @foreach ($result as $month => $issues)

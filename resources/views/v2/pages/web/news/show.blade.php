@@ -8,11 +8,12 @@
 @section('banner')
     <div class="tg-crumbs">
         <div class="tg-crumbs-in">
-            <x-tg.breadcrumb :items="[['label' => 'Accueil', 'url' => route('home')], ['label' => 'Actualités', 'url' => route('v2.news.index')], ['label' => $item->title]]" />
+            <x-tg.breadcrumb :items="[['label' => __('Accueil'), 'url' => route('home')], ['label' => __('Actualités'), 'url' => route('v2.news.index')], ['label' => $item->title]]" />
         </div>
     </div>
 @endsection
 @section('web-content')
+    @include('v2.partials.fr-only')
     @php
         $date = $item->published_at ?? $item->created_at;
         $call = $item->call && in_array($item->call->status, [\App\Models\Call::STATUS_PUBLISHED, \App\Models\Call::STATUS_CLOSED], true) ? $item->call : null;
@@ -21,13 +22,13 @@
     <article class="tg-news-col tg-news-article">
         <span class="tg-tag tg-tag-{{ $item->category }}">{{ $item->categoryLabel() }}</span>
         <h1>{{ $item->title }}</h1>
-        <p class="tg-news-meta">Publié le {{ $date->translatedFormat('j F Y') }} · par {{ $item->author ? trim($item->author->firstname.' '.$item->author->lastname) : 'la rédaction' }}</p>
+        <p class="tg-news-meta">{{ __('Publié le :date · par :author', ['date' => $date->translatedFormat('j F Y'), 'author' => $item->author ? trim($item->author->firstname.' '.$item->author->lastname) : __('la rédaction')]) }}</p>
 
         @if ($item->image_path)
             <figure class="tg-news-figure">
                 <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($item->image_path) }}" alt="">
                 @if ($item->image_credit)
-                    <figcaption>Crédit : {{ $item->image_credit }}</figcaption>
+                    <figcaption>{{ __('Crédit : :credit', ['credit' => $item->image_credit]) }}</figcaption>
                 @endif
             </figure>
         @endif
@@ -40,10 +41,10 @@
                     <a class="tg-btn tg-btn-primary" href="{{ route('v2.calls.show', $call->slug) }}">Lire l'appel : {{ $call->title }}</a>
                 @endif
                 @if ($issue)
-                    <a class="tg-btn {{ $call ? 'tg-btn-outline' : 'tg-btn-primary' }}" href="{{ route('v2.issues.show', $issue) }}">Consulter le numéro : {{ $issue->title }}</a>
+                    <a class="tg-btn {{ $call ? 'tg-btn-outline' : 'tg-btn-primary' }}" href="{{ route('v2.issues.show', $issue) }}">{{ __('Consulter le numéro : :title', ['title' => $issue->title]) }}</a>
                 @endif
             </div>
         @endif
-        <p style="margin-top:30px"><a href="{{ route('v2.news.index') }}">&larr; Toutes les actualités</a></p>
+        <p style="margin-top:30px"><a href="{{ route('v2.news.index') }}">&larr; @lang('Toutes les actualités')</a></p>
     </article>
 @endsection

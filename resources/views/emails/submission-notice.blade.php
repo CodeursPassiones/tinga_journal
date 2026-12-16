@@ -1,9 +1,9 @@
-Nouvelle soumission reçue.
+@lang('Nouvelle soumission reçue.')
 
-Matricule : {{ $submission->matricule }}
-Titre : {{ $submission->title }}
-Auteur : {{ $submission->author->fullName() }} <{{ $submission->author->email }}>
-Discipline : {{ $submission->discipline?->name ?? 'non précisée' }}
-Langue : {{ \App\Models\Submission::languages()[$submission->language] ?? $submission->language }}
+@lang('Matricule :') {{ $submission->matricule }}
+@lang('Titre :') {{ $submission->title }}
+@lang('Auteur :') {{ $submission->author->fullName() }} <{{ $submission->author->email }}>
+@lang('Discipline :') {{ $submission->discipline?->name ?? __('non précisée') }}
+@lang('Langue :') {{ \App\Models\Submission::languages()[$submission->language] ?? $submission->language }}
 
-Liste des soumissions reçues : {{ route('admin.submissions.index') }}
+@lang('Liste des soumissions reçues :') {{ route('admin.submissions.index') }}
