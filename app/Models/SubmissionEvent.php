@@ -12,6 +12,9 @@ class SubmissionEvent extends Model
 {
     use HasFactory;
 
+    /** Types d'événements affichés à l'auteur (les autres relèvent du journal interne de la rédaction). */
+    public const AUTHOR_VISIBLE = ['submitted', 'stage_changed', 'decision', 'withdrawn', 'revisions_submitted'];
+
     protected $table = 'submission_events';
 
     protected $fillable = [

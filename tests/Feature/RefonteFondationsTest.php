@@ -292,14 +292,15 @@ class RefonteFondationsTest extends TestCase
     public function test_une_entree_apparait_quand_la_route_du_lot_existe(): void
     {
         config(['tinga.design_v2' => true]);
-        $author = $this->user('author');
+        $reviewer = $this->user('reviewer');
 
-        $this->actingAs($author)->get('/espace')->assertDontSee('Soumettre un article');
+        // Entrée d'un lot pas encore livré : masquée tant que sa route n'existe pas.
+        $this->actingAs($reviewer)->get('/espace')->assertDontSee('Mes évaluations');
 
-        Route::middleware(['web', 'design.v2', 'auth'])->get('/espace/soumettre', fn () => 'x')->name('espace.submissions.create');
+        Route::middleware(['web', 'design.v2', 'auth'])->get('/espace/evaluations', fn () => 'x')->name('espace.reviews.index');
         app('router')->getRoutes()->refreshNameLookups();
 
-        $this->actingAs($author)->get('/espace')->assertSee('Soumettre un article');
+        $this->actingAs($reviewer)->get('/espace')->assertSee('Mes évaluations');
     }
 
     public function test_cloche_avec_compteur_de_notifications_non_lues(): void

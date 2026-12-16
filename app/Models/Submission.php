@@ -66,6 +66,14 @@ class Submission extends Model
         'terms' => 'J\'accepte les conditions d\'utilisation et la politique de confidentialité.',
     ];
 
+    /** Types d'article proposés à la soumission (code => libellé). */
+    public const ARTICLE_TYPES = [
+        'research' => 'Article de recherche',
+        'synthesis' => 'Article de synthèse',
+        'book_review' => 'Compte rendu de lecture',
+        'other' => 'Autre',
+    ];
+
     /** Langues d'article (code => libellé), configurable dans config/tinga.php. */
     public static function languages(): array
     {
@@ -85,6 +93,8 @@ class Submission extends Model
         'abstract',
         'abstract_en',
         'keywords',
+        'keywords_en',
+        'article_type',
         'coauthors',
         'declarations',
         'declarations_at',
@@ -170,9 +180,27 @@ class Submission extends Model
         return $query->where('user_id', $user instanceof User ? $user->id : $user);
     }
 
+    public function isDraft(): bool
+    {
+        return $this->stage === self::STAGE_DRAFT;
+    }
+
+    /** Couleur d'étape (classe CSS `tg-st-<couleur>`). */
+    public function stageColor(): string
+    {
+        return match ($this->stage) {
+            self::STAGE_RECEIVED => 'blue',
+            self::STAGE_IN_REVIEW => 'amber',
+            self::STAGE_REVISIONS => 'orange',
+            self::STAGE_ACCEPTED, self::STAGE_PUBLISHED => 'green',
+            self::STAGE_REJECTED => 'red',
+            default => 'grey', // brouillon, retirée
+        };
+    }
+
     public function stageLabel(): string
     {
-        return self::STAGES[$this->stage] ?? $this->stage;
+        return $this->isDraft() ? 'Brouillon' : (self::STAGES[$this->stage] ?? $this->stage);
     }
 
     public function canTransitionTo(string $stage): bool

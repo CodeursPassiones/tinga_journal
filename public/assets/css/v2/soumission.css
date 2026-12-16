@@ -1,0 +1,51 @@
+/* Refonte F (#52) : assistant de soumission, Mes soumissions, détail. */
+.tg-v2 .tg-st { display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 9px; border-radius: 3px; white-space: nowrap; background: var(--tg-badge-bg); color: #444; }
+.tg-v2 .tg-st-blue { background: #e3eef8; color: #1d4f7a; }
+.tg-v2 .tg-st-amber { background: #fbf1d3; color: #6b5210; }
+.tg-v2 .tg-st-orange { background: #fbe3cc; color: #8a4b0d; }
+.tg-v2 .tg-st-green { background: #eef6ea; color: #2f4d27; }
+.tg-v2 .tg-st-red { background: #f8dedb; color: #8c231a; }
+.tg-v2 .tg-st-grey { background: #ececec; color: #555; }
+
+.tg-v2 .tg-sb-latest { list-style: none; margin: 0 0 12px; padding: 0; }
+.tg-v2 .tg-sb-latest li { display: flex; gap: 12px; flex-wrap: wrap; align-items: baseline; padding: 8px 0; border-bottom: 1px solid var(--tg-bordure); }
+.tg-v2 .tg-sb-latest small { color: var(--tg-gris); }
+
+.tg-v2 .tg-sb-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.tg-v2 .tg-sb-table { width: 100%; border-collapse: collapse; background: var(--tg-blanc); border: 1px solid var(--tg-bordure); }
+.tg-v2 .tg-sb-table th, .tg-v2 .tg-sb-table td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--tg-bordure); vertical-align: top; }
+.tg-v2 .tg-sb-table th { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--tg-gris); }
+.tg-v2 .tg-sb-mat { font-family: monospace; white-space: nowrap; }
+.tg-v2 .tg-sb-wrap { overflow-x: auto; }
+
+/* Assistant */
+.tg-v2 .tg-sb-steps { list-style: none; display: flex; gap: 8px; margin: 0 0 22px; padding: 0; flex-wrap: wrap; counter-reset: sb; }
+.tg-v2 .tg-sb-steps li { flex: 1; min-width: 150px; padding: 10px 12px; border: 1px solid var(--tg-bordure); background: var(--tg-blanc); font-size: 14px; color: var(--tg-gris); }
+.tg-v2 .tg-sb-steps li b { display: inline-block; width: 24px; height: 24px; line-height: 24px; text-align: center; border-radius: 50%; background: var(--tg-badge-bg); margin-right: 6px; }
+.tg-v2 .tg-sb-steps li[aria-current="step"] { border-color: var(--tg-olive); color: inherit; font-weight: 700; }
+.tg-v2 .tg-sb-steps li[aria-current="step"] b { background: var(--tg-olive); color: #fff; }
+.tg-v2 .tg-sb-steps li.is-done b { background: #2f4d27; color: #fff; }
+.tg-v2 .tg-sb-card { background: var(--tg-blanc); border: 1px solid var(--tg-bordure); padding: 22px; margin-bottom: 20px; max-width: 860px; }
+.tg-v2 .tg-sb-card h2 { font-size: 19px; margin: 0 0 12px; }
+.tg-v2 .tg-sb-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; }
+.tg-v2 .tg-sb-coauthor { border: 1px solid var(--tg-bordure); padding: 14px; margin-bottom: 14px; }
+.tg-v2 .tg-sb-coauthor legend { font-weight: 700; padding: 0 6px; }
+.tg-v2 .tg-sb-nav { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 18px; max-width: 860px; }
+.tg-v2 .tg-sb-nav .tg-sb-spacer { flex: 1; }
+.tg-v2 .tg-sb-default { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.tg-v2 .tg-sb-files { list-style: none; margin: 8px 0 0; padding: 0; }
+.tg-v2 .tg-sb-files li { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--tg-bordure); }
+.tg-v2 .tg-sb-dl { display: grid; grid-template-columns: 220px 1fr; gap: 6px 16px; margin: 0; }
+.tg-v2 .tg-sb-dl dt { color: var(--tg-gris); font-weight: 600; }
+.tg-v2 .tg-sb-dl dd { margin: 0; }
+.tg-v2 .tg-sb-bar { list-style: none; display: flex; gap: 6px; padding: 0; margin: 14px 0 0; flex-wrap: wrap; }
+.tg-v2 .tg-sb-bar li { flex: 1; min-width: 110px; padding: 6px 8px; border-top: 4px solid var(--tg-bordure); font-size: 13px; color: var(--tg-gris); }
+.tg-v2 .tg-sb-bar li.is-done { border-top-color: #2f4d27; color: inherit; }
+.tg-v2 .tg-sb-bar li.is-current { border-top-color: var(--tg-olive); color: inherit; font-weight: 700; }
+.tg-v2 .tg-sb-bar li.is-stop { border-top-color: #8c231a; color: #8c231a; font-weight: 700; }
+@media (max-width: 640px) { .tg-v2 .tg-sb-row, .tg-v2 .tg-sb-dl { grid-template-columns: 1fr; } }
+
+.tg-v2 .tg-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.tg-v2 .tg-ad-confirm { display: inline-block; vertical-align: top; }
+.tg-v2 .tg-ad-confirm summary { cursor: pointer; display: inline-block; }
+.tg-v2 .tg-ad-confirm form { margin-top: 8px; padding: 10px 12px; border: 1px solid var(--tg-erreur); background: #fbeaea; }

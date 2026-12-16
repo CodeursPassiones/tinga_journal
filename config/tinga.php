@@ -47,6 +47,13 @@ return [
         'event_attachment' => ['pdf'],
     ],
 
+    // Soumission en ligne (lot F) : extensions et tailles (Ko) par type de fichier déposé.
+    'submission_files' => [
+        'manuscript' => ['extensions' => ['doc', 'docx', 'pdf'], 'max_kb' => 20 * 1024],
+        'title_page' => ['extensions' => ['doc', 'docx', 'pdf'], 'max_kb' => 5 * 1024],
+        'supplementary' => ['extensions' => ['pdf', 'doc', 'docx', 'odt', 'xls', 'xlsx', 'csv', 'zip', 'jpg', 'jpeg', 'png'], 'max_kb' => 20 * 1024, 'max_count' => 5],
+    ],
+
     // Paramètres de la revue : valeurs par défaut (contenu actuel du site), surchargées par `journal_settings`.
     'settings_defaults' => [
         'journal.name' => 'Tɩ́ɩ́ŋá',

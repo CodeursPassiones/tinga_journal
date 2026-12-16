@@ -97,6 +97,7 @@ class Menu
             ['reviews', 'Mes évaluations', 'espace.reviews.index', null, ['reviewer'], ['espace.reviews.*'], 'Évaluation'],
 
             ['pipeline', 'Circuit éditorial', 'espace.pipeline.index', null, $staff, ['espace.pipeline.*'], 'Rédaction'],
+            ['submissions-received', 'Soumissions reçues', 'admin.submissions.index', null, $staff, ['admin.submissions.*'], 'Rédaction'],
             ['dossier', 'Dossiers de soumission', 'espace.dossier.index', null, $staff, ['espace.dossier.*'], 'Rédaction'],
             ['editor', "Éditeur d'article", 'admin.editor.index', null, $staff, ['admin.editor.*'], 'Rédaction'],
             ['issue-new', 'Créer un numéro', 'admin.issues-v2.create', null, $staff, ['admin.issues-v2.*'], 'Rédaction'],
