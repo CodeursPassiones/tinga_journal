@@ -51,7 +51,7 @@
                                 <span><i class="ti-calendar"></i>@formatDate($article->publication_date)</span>
                                 <span><i
                                         class="ti-layers"></i>{{ $status === 'DRAFT' ? '' : $article->discipline->name }}</span>
-                                <span><i class="ti-bookmark"></i>ID: {{ $article->matricule }}</span>
+                                <span><i class="ti-bookmark"></i>ID: {{ $article->display_matricule }}</span>
                                 <span><i
                                         class="ti-bookmark-alt"></i>{{ $article->user->lastname . ' ' . $article->user->firstname }}</span>
                                 <h4 class="model-value">{{ $article->title }}</h4>

@@ -11,6 +11,7 @@ use App\Models\Volume;
 use App\Services\DoiGenerator;
 use App\Services\IssuePublisher;
 use App\Support\ArticleReadiness;
+use App\Support\IssueLabel;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -38,9 +39,9 @@ class IssueEditorController extends Controller
     {
         $issue = DB::transaction(function () use ($request) {
             $issue = Issue::create($this->attributes($request) + ['status' => Issue::STATUS_DRAFT, 'publication_date' => $request->input('publication_date') ?: now()->toDateString()]);
-            // Le modèle numérote à la création ; un numéro saisi prévaut.
+            // Le modèle numérote à la création (compteur global historique) ; le numéro saisi est affiché (#72).
             if ($request->filled('number')) {
-                $issue->forceFill(['number' => (string) $request->integer('number')])->save();
+                $issue->forceFill(['number' => (string) $request->integer('number'), 'display_number' => $request->integer('number')])->save();
             }
             $this->saveFiles($request, $issue);
 
@@ -64,8 +65,8 @@ class IssueEditorController extends Controller
                 $data['publication_date'] = $request->input('publication_date');
             }
             $issue->update($data);
-            if ($request->filled('number')) {
-                $issue->forceFill(['number' => (string) $request->integer('number')])->save();
+            if ($request->filled('number') && $request->integer('number') !== IssueLabel::issueNumber($issue)) {
+                $issue->forceFill(['number' => (string) $request->integer('number'), 'display_number' => $request->integer('number')])->save();
             }
             $this->saveFiles($request, $issue);
             $errors = $this->syncSummary($request, $issue);

@@ -331,6 +331,34 @@ class RefonteIEditeurTest extends TestCase
 
     // --- Numéros ---------------------------------------------------------------------------
 
+    public function test_numero_en_double_refuse_et_numero_saisi_affiche(): void
+    {
+        $manager = $this->user('manager');
+        $base = ['type' => 'periodical', 'volume_id' => $this->volume->id, 'published_label' => 'Décembre 2026'];
+
+        // « N1 » existe déjà dans le volume : n° 1 refusé (création) ; hors volume ou autre numéro accepté.
+        $this->actingAs($manager)->post(route('admin.issues-v2.store'), $base + ['title' => 'Doublon', 'number' => '1'])->assertSessionHasErrors('number');
+        $this->assertNull(Issue::where('title', 'Doublon')->first());
+
+        $this->post(route('admin.issues-v2.store'), $base + ['title' => 'Deuxième', 'number' => '2'])->assertSessionHasNoErrors();
+        $second = Issue::where('title', 'Deuxième')->firstOrFail();
+        $this->assertSame(2, \App\Support\IssueLabel::issueNumber($second));
+
+        // Un brouillon sans numéro saisi ne décale pas le numéro saisi.
+        Issue::create(['title' => 'Brouillon', 'publication_date' => '2026-01-01', 'volume_id' => $this->volume->id, 'status' => 'draft']);
+        $this->assertSame(2, \App\Support\IssueLabel::issueNumber($second->fresh()));
+
+        // Modification : passer au n° 1 refusé, conserver son propre numéro accepté.
+        $this->post(route('admin.issues-v2.update', $second), $base + ['title' => 'Deuxième', 'number' => '1'])->assertSessionHasErrors('number');
+        $this->post(route('admin.issues-v2.update', $second), $base + ['title' => 'Deuxième', 'number' => '2'])->assertSessionHasNoErrors();
+
+        // Numéro existant sans numéro saisi : libellé inchangé après enregistrement sans toucher au champ.
+        $before = \App\Support\IssueLabel::issueNumber($this->issue);
+        $this->post(route('admin.issues-v2.update', $this->issue), $base + ['title' => 'N1'])->assertSessionHasNoErrors();
+        $this->assertSame($before, \App\Support\IssueLabel::issueNumber($this->issue->fresh()));
+        $this->assertNull($this->issue->fresh()->display_number);
+    }
+
     public function test_creation_d_un_numero_avec_couverture_et_pdf_complet(): void
     {
         $manager = $this->user('manager');

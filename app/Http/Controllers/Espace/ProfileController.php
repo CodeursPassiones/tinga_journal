@@ -39,14 +39,14 @@ class ProfileController extends Controller
         $user->update($data);
         $request->session()->put(\App\Support\Locale::SESSION_KEY, $data['locale']);
 
-        return redirect()->route('espace.account')->with('success', __('Votre profil est enregistré.'));
+        return redirect()->route('espace.account')->with('success', \App\Support\Locale::with($data['locale'], fn () => __('Votre profil est enregistré.')));
     }
 
     public function password(Request $request)
     {
         $request->validate([
             'current_password' => ['required', 'current_password'],
-            'password' => ['required', 'confirmed', 'different:current_password', Password::min(10)->letters()->numbers()],
+            'password' => ['required', 'confirmed', 'different:current_password', Password::defaults()],
         ], [
             'current_password.required' => __('Indiquez votre mot de passe actuel.'),
             'current_password.current_password' => __('Le mot de passe actuel est incorrect.'),

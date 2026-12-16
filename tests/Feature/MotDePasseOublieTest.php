@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use App\Notifications\ResetPasswordNotification;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
@@ -46,9 +47,9 @@ class MotDePasseOublieTest extends TestCase
 
         $lien = null;
         $token = null;
-        Notification::assertSentTo($user, ResetPassword::class, function ($n) use ($user, &$lien, &$token) {
+        Notification::assertSentTo($user, ResetPasswordNotification::class, function ($n) use ($user, &$lien, &$token) {
             $token = $n->token;
-            $lien = (new ResetPassword($token))->toMail($user)->actionUrl;
+            $lien = (new ResetPasswordNotification($token))->toMail($user)->actionUrl;
 
             return true;
         });
@@ -80,7 +81,7 @@ class MotDePasseOublieTest extends TestCase
 
         $inconnu->assertOk()->assertJson(['ok' => true]);
         $this->assertSame($connu->getContent(), $inconnu->getContent());
-        Notification::assertSentToTimes($user, ResetPassword::class, 1);
+        Notification::assertSentToTimes($user, ResetPasswordNotification::class, 1);
         Notification::assertCount(1);
     }
 

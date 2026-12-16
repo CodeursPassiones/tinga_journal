@@ -6,12 +6,14 @@ use App\Http\Controllers\Controller;
 use App\Models\Article;
 use App\Models\ArticleUser;
 use App\Models\User;
+use App\Support\PasswordRules;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Password as PasswordRule;
 use Spatie\Permission\Models\Role;
 
 class UserAdminController extends Controller
@@ -70,8 +72,8 @@ class UserAdminController extends Controller
             $currentUser = auth()->user();
             $this->validate($request, [
                 'current_password' => 'required',
-                'new_password' => 'required|min:8|different:current_password|confirmed',
-            ]);
+                'new_password' => ['required', 'different:current_password', 'confirmed', PasswordRule::defaults()],
+            ], PasswordRules::messages('new_password'));
             $user = User::find($currentUser->id);
             if (!Hash::check($request->input('current_password'), $user->password)) {
                 return response()->json(['ok' => true, 'message' => 'Mot de passe actuel incorrect.'], 401);
@@ -113,7 +115,7 @@ class UserAdminController extends Controller
                 'firstname' => 'required',
 
                 'email' => 'email|unique:users,email',
-                'password' => 'required|min:8|confirmed']);
+                'password' => ['required', 'confirmed', PasswordRule::defaults()]], PasswordRules::messages());
 
             $user = User::create([
                 'lastname' => $request->input('lastname'),

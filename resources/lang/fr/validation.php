@@ -183,6 +183,7 @@ return [
         'national_code'            => 'code national',
         'number'                   => 'numéro',
         'password'                 => 'mot de passe',
+        'new_password'             => 'nouveau mot de passe',
         'password_confirmation'    => 'confirmation du mot de passe',
         'phone'                    => 'téléphone',
         'photo'                    => 'photo',

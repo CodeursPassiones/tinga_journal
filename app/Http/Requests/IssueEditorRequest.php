@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Models\Issue;
+use App\Support\IssueLabel;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -35,6 +36,25 @@ class IssueEditorRequest extends FormRequest
             'order.*' => ['nullable', 'integer', 'min:1', 'max:999'],
             'attach_article_id' => ['nullable', 'integer', 'exists:articles,id'],
         ];
+    }
+
+    /** #72 : un même couple (volume, numéro affiché) ne peut exister qu'une fois. */
+    public function withValidator($validator): void
+    {
+        $validator->after(function ($validator) {
+            if ($validator->errors()->hasAny(['number', 'volume_id']) || ! $this->filled('number')) {
+                return;
+            }
+            $current = $this->route('issue');
+            $number = $this->integer('number');
+            $taken = Issue::where('volume_id', $this->integer('volume_id'))
+                ->when($current instanceof Issue, fn ($q) => $q->where('id', '!=', $current->id))
+                ->get()
+                ->contains(fn (Issue $i) => IssueLabel::issueNumber($i) === $number);
+            if ($taken) {
+                $validator->errors()->add('number', 'Ce volume compte déjà un numéro n° '.$number.'.');
+            }
+        });
     }
 
     public function messages(): array
