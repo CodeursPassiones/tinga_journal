@@ -13,6 +13,7 @@
     @if ($issues->isEmpty())
         <p class="tg-ad-empty">Aucun numéro.</p>
     @else
+        <div class="tg-ad-tablewrap">
         <table class="tg-ed-table">
             <thead><tr><th scope="col">Numéro</th><th scope="col">Volume</th><th scope="col">Type</th><th scope="col">Articles</th><th scope="col">Statut</th><th scope="col">Actions</th></tr></thead>
             <tbody>
@@ -28,6 +29,7 @@
             @endforeach
             </tbody>
         </table>
+</div>
         {{ $issues->links() }}
     @endif
 @endsection

@@ -10,4 +10,11 @@
             @endforeach
         </ul>
     @endforeach
+    <ul class="tg-ad-side-user">
+        <li><a href="{{ route('home') }}">Voir le site</a></li>
+        @if ($tgAccountUrl = \App\Support\Menu::accountUrl(auth()->user()))
+            <li><a href="{{ $tgAccountUrl }}">Mon compte</a></li>
+        @endif
+        <li><a href="{{ route('logout') }}">Déconnexion</a></li>
+    </ul>
 </nav>

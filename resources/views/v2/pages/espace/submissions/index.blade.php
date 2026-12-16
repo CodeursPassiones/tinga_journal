@@ -13,6 +13,7 @@
         <p class="tg-ad-empty">@lang('Vous n\'avez pas encore de soumission.')</p>
     @else
         <div class="tg-sb-wrap">
+            <div class="tg-ad-tablewrap">
             <table class="tg-sb-table">
                 <caption class="tg-sr-only">@lang('Liste de vos soumissions')</caption>
                 <thead><tr><th scope="col">@lang('Matricule')</th><th scope="col">@lang('Titre')</th><th scope="col">@lang('Date')</th><th scope="col">@lang('Étape')</th><th scope="col"><span class="tg-sr-only">@lang('Actions')</span></th></tr></thead>
@@ -42,6 +43,7 @@
                 @endforeach
                 </tbody>
             </table>
+</div>
         </div>
         {{ $submissions->links('v2.partials.pagination') }}
     @endif

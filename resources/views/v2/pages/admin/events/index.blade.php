@@ -18,6 +18,7 @@
         <p class="tg-ad-empty">Aucun événement.</p>
     @else
         <div class="ev-ad-scroll">
+            <div class="tg-ad-tablewrap">
             <table class="ev-ad-table">
                 <thead>
                     <tr><th scope="col">Titre</th><th scope="col">Type</th><th scope="col">Dates</th><th scope="col">Période</th><th scope="col">Statut</th><th scope="col"><span class="tg-sr">Actions</span></th></tr>
@@ -42,6 +43,7 @@
                     @endforeach
                 </tbody>
             </table>
+</div>
         </div>
         {{ $events->links('v2.partials.pagination') }}
     @endif
