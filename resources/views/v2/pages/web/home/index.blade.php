@@ -8,50 +8,46 @@
                 <p class="tg-subtitle">Langues, Littératures, Arts et Culture</p>
                 <p class="tg-lead">Revue du Laboratoire Langues, Littératures et Développement (LaLD), Université de Kara. Langues, littératures, linguistique, arts, communication et culture.</p>
                 <div class="tg-hero-cta">
-                    @if ($lastArticle)
-                        <a class="tg-btn tg-btn-light" href="{{ route('web.articles.show', $lastArticle->id) }}">Dernière publication</a>
+                    @if ($currentIssue)
+                        <a class="tg-btn tg-btn-light" href="{{ route('v2.issues.show', $currentIssue->id) }}">Numéro en cours : {{ \App\Support\IssueLabel::long($currentIssue) }}</a>
                     @endif
-                    <a class="tg-btn tg-btn-ghost" href="{{ route('web.articles.list') }}">Tous les articles</a>
+                    @if ($tgSubmit = \App\Support\Menu::submitUrl())
+                        <a class="tg-btn tg-btn-ghost" href="{{ $tgSubmit }}">Soumettre un article</a>
+                    @endif
                 </div>
             </div>
         </div>
     </section>
 @endsection
 @section('web-content')
-    @include('v2.pages.web.home.salutation')
-
     <div class="tg-wrap">
         <div class="tg-layout-home">
             <nav class="tg-side tg-home-menu" aria-label="Rubriques de la revue">
-                <h2 class="tg-sec">Numéros</h2>
-                <ul>
-                    <li><a href="{{ route('web.volumes.list') }}">Archives par décennie</a></li>
-                    <li><a href="{{ route('web.articles.list') }}">Articles récents</a></li>
-                </ul>
+                @if ($issuesByYear->isNotEmpty())
+                    <h2 class="tg-sec">Numéros</h2>
+                    <ul>
+                        @foreach ($issuesByYear as $tgIssue)
+                            <li><strong>{{ \App\Support\IssueLabel::year($tgIssue) ?? '' }}</strong> : <a href="{{ route('v2.issues.show', $tgIssue->id) }}">{{ \App\Support\IssueLabel::short($tgIssue) }}</a></li>
+                        @endforeach
+                        @if (Route::has('v2.issues.index'))<li><a href="{{ route('v2.issues.index') }}">Toutes les publications</a></li>@endif
+                    </ul>
+                @endif
                 @include('v2.partials.subnav-links')
             </nav>
 
             <div>
-                @if ($lastArticle)
-                    <h2 class="tg-sec">Dernière publication</h2>
-                    <div class="tg-featured">
-                        <a class="tg-cover" href="{{ route('web.articles.show', $lastArticle->id) }}" tabindex="-1" aria-hidden="true">
-                            <img src="{{ asset($lastArticle->image_path) }}" alt="">
-                        </a>
-                        <div>
-                            <div class="tg-art-meta">@formatDateOnly($lastArticle->publication_date)</div>
-                            <h3><a href="{{ route('web.articles.show', $lastArticle->id) }}">{{ Str::limit($lastArticle->title, 125) }}</a></h3>
-                            <p>{{ Str::limit($lastArticle->abstract, 250) }}</p>
-                            <a href="{{ route('web.articles.show', $lastArticle->id) }}">Lire la suite</a>
-                        </div>
-                    </div>
-                @endif
-
-                @include('v2.pages.web.home.latest-articles')
-                @include('v2.pages.web.home.lates-issues')
+                @include('v2.partials.home.current-issue', ['currentIssue' => $currentIssue, 'recentArticles' => $recentArticles])
+                @include('v2.partials.home.news', ['news' => $news])
+                @include('v2.partials.home.events', ['events' => $events])
             </div>
 
-            @include('v2.partials.aside')
+            <aside class="tg-side" aria-label="Informations sur la revue">
+                @if (Route::has('v2.calls.show'))
+                    @include('v2.partials.home.call')
+                @endif
+                @include('v2.partials.home.journal-card')
+                @include('v2.partials.home.contact')
+            </aside>
         </div>
     </div>
 @endsection
