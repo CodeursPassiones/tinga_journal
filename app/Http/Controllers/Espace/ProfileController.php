@@ -39,7 +39,7 @@ class ProfileController extends Controller
         $user->update($data);
         $request->session()->put(\App\Support\Locale::SESSION_KEY, $data['locale']);
 
-        return redirect()->route('espace.account')->with('success', __('Votre profil est enregistré.'));
+        return redirect()->route('espace.account')->with('success', \App\Support\Locale::with($data['locale'], fn () => __('Votre profil est enregistré.')));
     }
 
     public function password(Request $request)

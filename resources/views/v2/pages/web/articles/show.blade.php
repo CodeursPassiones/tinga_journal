@@ -230,7 +230,7 @@
                         <dt>@lang('Langue')</dt>
                         <dd>{{ __($tgLangLabel) }}@if ($article->en_abstract) {{ __('(rés. EN)') }}@endif</dd>
                         <dt>@lang('Matricule')</dt>
-                        <dd>{{ $article->matricule }}</dd>
+                        <dd>{{ $article->display_matricule }}</dd>
                         <dt>@lang('Lien permanent')</dt>
                         <dd class="tg-permalink"><a href="{{ route('web.articles.show', $article->id) }}">{{ route('web.articles.show', $article->id) }}</a></dd>
                     </dl>

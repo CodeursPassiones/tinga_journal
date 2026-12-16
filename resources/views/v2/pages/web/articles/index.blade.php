@@ -165,12 +165,12 @@
                                 <div>
                                     <h2 class="tg-art-title"><a href="{{ route('web.articles.show', $article->id) }}">{{ $article->title }}</a></h2>
                                     <p class="tg-art-meta">
-                                        <time datetime="{{ \Carbon\Carbon::parse($article->publication_date)->toDateString() }}">@formatDate($article->publication_date)</time>
+                                        <time datetime="{{ \Carbon\Carbon::parse($article->publication_date)->toDateString() }}">@formatDateOnly($article->publication_date)</time>
                                         @if ($article->articleUsers->isNotEmpty())
                                             · {{ $article->articleUsers->map(fn ($a) => $a->user->lastname)->implode(', ') }}
                                         @endif
                                     </p>
-                                    <p class="tg-art-abs">{{ Str::limit($article->abstract, 100) }}...</p>
+                                    <p class="tg-art-abs">{{ Str::limit($article->abstract, 100, '…') }}</p>
                                     <a class="tg-more" href="{{ route('web.articles.show', $article->id) }}">@lang('Voir le contenu')</a>
                                 </div>
                             </li>
