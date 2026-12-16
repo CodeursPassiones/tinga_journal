@@ -154,6 +154,20 @@ class RefonteFSoumissionTest extends TestCase
             ->assertRedirect(route('espace.submissions.step', [$s, 2, 'extra' => 1]));
     }
 
+    public function test_les_champs_co_auteur_sont_envoyes_en_tableau(): void
+    {
+        // Régression : les champs portaient name="coauthors.0.name", que PHP ne lit pas comme un tableau ;
+        // le co-auteur saisi dans le navigateur était alors perdu.
+        $author = $this->user('author');
+        $s = $this->draft($author);
+        $this->actingAs($author)
+            ->get(route('espace.submissions.step', [$s, 2, 'extra' => 1]))
+            ->assertOk()
+            ->assertSee('name="coauthors[0][name]"', false)
+            ->assertSee('name="coauthors[0][email]"', false)
+            ->assertDontSee('name="coauthors.0.name"', false);
+    }
+
     // --- Validations ------------------------------------------------------------------------
 
     public function test_validations_etape_1(): void
