@@ -146,7 +146,7 @@ class PublicPagesDesignTest extends TestCase
             ->assertSee('<meta name="citation_journal_title" content="Tɩ́ɩ́ŋá">', false)
             ->assertSee('<meta name="citation_volume" content="Volume 1">', false)
             ->assertSee('<meta name="citation_issue" content="N1">', false)
-            ->assertSee('<meta name="citation_pdf_url" content="'.asset('storage/files/article-1.pdf').'">', false)
+            ->assertSee('<meta name="citation_pdf_url" content="'.route('web.files.download', $this->file->id).'">', false)
             ->assertSee('<meta name="citation_doi" content="10.5281/A1">', false)
             ->assertSee('application/ld+json', false)
             ->assertSee('"@type":"ScholarlyArticle"', false)
