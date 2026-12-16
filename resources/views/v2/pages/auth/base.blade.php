@@ -1,5 +1,8 @@
 @extends('v2.auth')
 @section('robots', 'noindex,nofollow')
+@section('style')
+    <link rel="stylesheet" href="{{ asset('assets/css/v2/comptes.css') }}">
+@endsection
 
 @section('web-content')
     <div class="tg-auth-wrap">
@@ -7,6 +10,13 @@
             <h1>@yield('auth-title')</h1>
             @hasSection('auth-lead')
                 <p class="tg-auth-lead">@yield('auth-lead')</p>
+            @endif
+
+            @if (session('success'))
+                <div class="tg-cp-ok" role="status">{{ session('success') }}</div>
+            @endif
+            @if (session('error'))
+                <div class="tg-auth-errors" role="alert">{{ session('error') }}</div>
             @endif
 
             @if ($errors->any())

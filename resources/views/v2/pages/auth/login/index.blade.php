@@ -1,7 +1,7 @@
 @extends('v2.pages.auth.base')
 @section('title', 'Connexion | Tɩ́ɩ́ŋá')
-@section('auth-title', 'Espace éditorial')
-@section('auth-lead', 'Réservé aux membres de la rédaction.')
+@section('auth-title', 'Connexion')
+@section('auth-lead', 'Auteurs, évaluateurs et rédaction : accédez à votre espace.')
 
 @section('guest-content')
     <form id="modelAddForm" data-model-add-url="{{ route('login') }}" method="post" action="{{ route('login') }}" novalidate>
@@ -21,4 +21,7 @@
 
 @section('auth-links')
     <a href="{{ route('forgot-password') }}">Mot de passe oublié ?</a>
+    @if (Route::has('v2.register'))
+        <a href="{{ route('v2.register') }}">Créer un compte</a>
+    @endif
 @endsection

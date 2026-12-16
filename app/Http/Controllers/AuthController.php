@@ -37,6 +37,16 @@ class AuthController extends Controller
                 }
             }
             if (Auth::attempt($attributes, $request->input('remember'))) {
+                // Comptes suspendus, invités ou en attente de vérification d'e-mail : pas de connexion.
+                // (Contrôlé après le mot de passe pour ne rien révéler à qui ne le connaît pas.)
+                $blocked = $this->blockedMessage(Auth::user());
+                if ($blocked !== null) {
+                    Auth::logout();
+                    session()->invalidate();
+                    session()->regenerateToken();
+
+                    return response()->json(['ok' => false, 'message' => $blocked]);
+                }
                 session()->regenerate();
 
                 $response = ['ok' => true, 'message' => 'Vous êtes connecté.'];
@@ -56,6 +66,16 @@ class AuthController extends Controller
 
             return response()->json(['ok' => false, 'message' => 'Une erreur s\'est produite. Veuillez réessayer.']);
         }
+    }
+
+    private function blockedMessage(User $user): ?string
+    {
+        return match ($user->status) {
+            User::STATUS_SUSPENDED => 'Votre compte est suspendu. Contactez la rédaction pour le réactiver.',
+            User::STATUS_PENDING => 'Confirmez d\'abord votre adresse électronique grâce au lien reçu par courriel.',
+            User::STATUS_INVITED => 'Vous devez d\'abord accepter votre invitation grâce au lien reçu par courriel.',
+            default => null,
+        };
     }
 
     public function logout()
