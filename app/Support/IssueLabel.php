@@ -9,7 +9,7 @@ use Illuminate\Support\Str;
 
 /**
  * Libellés d'un numéro (lot D) : numéro de volume / de numéro déduits des titres
- * (ex. « Volume 2 », « N1 »), à défaut de leur rang.
+ * (ex. « Volume 2 », « N1 »), à défaut de leur rang. Un numéro saisi (`display_number`, #72) prévaut.
  */
 class IssueLabel
 {
@@ -32,7 +32,8 @@ class IssueLabel
 
     public static function issueNumber(Issue $issue): int
     {
-        return self::parseNumber($issue->title)
+        return $issue->display_number
+            ?: self::parseNumber($issue->title)
             ?? 1 + Issue::where('volume_id', $issue->volume_id)
                 ->where(fn ($q) => $q->where('publication_date', '<', $issue->publication_date)
                     ->orWhere(fn ($w) => $w->where('publication_date', $issue->publication_date)->where('id', '<', $issue->id)))->count();
