@@ -4,9 +4,11 @@
     $hasError = isset($errors) && $errors->has($name);
     $describedBy = trim(($hasError ? $id . '-error ' : '') . ($help ? $id . '-help' : ''));
     $current = old($name, $value);
+    // « coauthors.0.name » (notation à points de Laravel) → « coauthors[0][name] » pour que PHP reçoive un tableau.
+    $htmlName = str_contains($name, '.') ? preg_replace('/\.([^.]+)/', '[$1]', $name) : $name;
     $common = [
         'id' => $id,
-        'name' => $name,
+        'name' => $htmlName,
         'class' => 'tg-input',
         'aria-invalid' => $hasError ? 'true' : null,
         'aria-describedby' => $describedBy ?: null,
