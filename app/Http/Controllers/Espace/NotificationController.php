@@ -36,7 +36,7 @@ class NotificationController extends Controller
     {
         $request->user()->unreadNotifications()->update(['read_at' => now()]);
 
-        return redirect()->route('espace.notifications.index', $request->only('filtre'))->with('success', 'Toutes les notifications sont marquées comme lues.');
+        return redirect()->route('espace.notifications.index', $request->only('filtre'))->with('success', __('Toutes les notifications sont marquées comme lues.'));
     }
 
     /** Marque la notification comme lue puis mène à la page concernée. */
@@ -64,6 +64,6 @@ class NotificationController extends Controller
         // On conserve les choix d'une catégorie masquée par un changement de rôle.
         $user->forceFill(['notification_preferences' => array_merge($user->notification_preferences ?? [], $prefs)])->save();
 
-        return redirect()->route('espace.account')->with('success', 'Vos préférences de notification sont enregistrées.');
+        return redirect()->route('espace.account')->with('success', __('Vos préférences de notification sont enregistrées.'));
     }
 }

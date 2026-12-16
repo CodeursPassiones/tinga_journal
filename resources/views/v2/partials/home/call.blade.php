@@ -7,11 +7,11 @@
         <link rel="stylesheet" href="{{ asset('assets/css/v2/news.css') }}">
     @endonce
     <div class="tg-home-call">
-        <span class="tg-eyebrow">Appel à contributions</span>
+        <span class="tg-eyebrow">@lang('Appel à contributions')</span>
         <h2>{{ $call->title }}</h2>
         @if ($call->deadline)
             <p>Propositions jusqu'au {{ $call->deadline->translatedFormat('j F Y') }}</p>
         @endif
-        <a href="{{ route('v2.calls.show', $call->slug) }}">Lire l'appel et soumettre</a>
+        <a href="{{ route('v2.calls.show', $call->slug) }}">@lang('Lire l\'appel et soumettre')</a>
     </div>
 @endif

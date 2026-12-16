@@ -49,20 +49,30 @@ class Menu
         return static::url('v2.submit-info', 'espace.submissions.create');
     }
 
-    /** Lien « English » / « Français » (lot J : route `lang.switch`). */
+    /**
+     * Lien « English » / « Français » (lot J : route `lang.switch`) : bascule vers l'autre langue puis
+     * revient sur la page courante (chemin relatif, sans le paramètre `lang`).
+     */
     public static function languageUrl(): ?string
     {
-        return static::url('lang.switch');
+        if (! Route::has('lang.switch')) {
+            return null;
+        }
+        $query = request()->query();
+        unset($query[Locale::QUERY_PARAM]);
+        $path = '/'.ltrim(request()->path(), '/').($query ? '?'.http_build_query($query) : '');
+
+        return route('lang.switch', ['locale' => Locale::other(), 'retour' => $path], false);
     }
 
     /** Lien « Connexion » ou « Mon espace » de l'en-tête. */
     public static function accountLink(?User $user): array
     {
         if ($user) {
-            return ['label' => 'Mon espace', 'url' => static::url('espace.dashboard', 'admin.articles.list')];
+            return ['label' => __('Mon espace'), 'url' => static::url('espace.dashboard', 'admin.articles.list')];
         }
 
-        return ['label' => 'Connexion', 'url' => route('login')];
+        return ['label' => __('Connexion'), 'url' => route('login')];
     }
 
     /** Colonne « Accès » du pied de page. @return array<int, array{label:string,url:string}> */
@@ -74,7 +84,7 @@ class Menu
         ];
 
         return array_values(array_map(
-            fn ($i) => ['label' => $i[0], 'url' => $i[1]],
+            fn ($i) => ['label' => __($i[0]), 'url' => $i[1]],
             array_filter($items, fn ($i) => $i[1] !== null)
         ));
     }
@@ -125,7 +135,7 @@ class Menu
             if ($url = static::url($route, $fallback)) {
                 $groups[$group ?? ''][] = [
                     'key' => $key,
-                    'label' => $label,
+                    'label' => __($label),
                     'url' => $url,
                     'active' => $patterns !== [] ? request()->routeIs(...$patterns) : false,
                 ];
@@ -134,7 +144,7 @@ class Menu
 
         $out = [];
         foreach ($groups as $title => $items) {
-            $out[] = ['title' => $title === '' ? null : $title, 'items' => $items];
+            $out[] = ['title' => $title === '' ? null : __($title), 'group' => $title === '' ? null : $title, 'items' => $items];
         }
 
         return $out;
@@ -175,10 +185,10 @@ class Menu
     public static function admin(User $user): array
     {
         $current = request()->url();
-        $item = fn (string $key, string $label, string $url) => ['key' => $key, 'label' => $label, 'url' => $url, 'active' => $current === $url];
+        $item = fn (string $key, string $label, string $url) => ['key' => $key, 'label' => __($label), 'url' => $url, 'active' => $current === $url];
 
         $groups = [[
-            'title' => 'Articles',
+            'title' => __('Articles'),
             'items' => [
                 $item('pending', 'Articles en attente', route('admin.articles.list', 'SUBMITTED')),
                 $item('drafts', 'Brouillons', route('admin.articles.list')),
@@ -187,7 +197,7 @@ class Menu
         ]];
 
         foreach (static::espace($user) as $group) {
-            if (in_array($group['title'], ['Contenus', 'Gestion'], true)) {
+            if (in_array($group['group'] ?? null, ['Contenus', 'Gestion'], true)) {
                 $groups[] = $group;
             }
         }
@@ -197,8 +207,8 @@ class Menu
             $account[] = $item('espace', 'Mon espace', $espace);
         }
         $account[] = $item('account', 'Paramètres du compte', route('admin.account.settings'));
-        $account[] = ['key' => 'logout', 'label' => 'Déconnexion', 'url' => route('logout'), 'active' => false];
-        $groups[] = ['title' => 'Compte', 'items' => $account];
+        $account[] = ['key' => 'logout', 'label' => __('Déconnexion'), 'url' => route('logout'), 'active' => false];
+        $groups[] = ['title' => __('Compte'), 'items' => $account];
 
         return $groups;
     }
@@ -208,7 +218,7 @@ class Menu
         $out = [];
         foreach ($entries as [$key, $label, $route, $fallback, $patterns]) {
             if ($url = static::url($route, $fallback)) {
-                $out[] = ['key' => $key, 'label' => $label, 'url' => $url, 'active' => request()->routeIs(...$patterns)];
+                $out[] = ['key' => $key, 'label' => __($label), 'url' => $url, 'active' => request()->routeIs(...$patterns)];
             }
         }
 

@@ -1,36 +1,37 @@
 @extends(tg_layout('base'))
-@section('title', 'La revue | Tɩ́ɩ́ŋá')
-@section('description', 'Présentation, ligne éditoriale et comités de la revue Tɩ́ɩ́ŋá')
+@section('title', __('La revue') . ' | Tɩ́ɩ́ŋá')
+@section('description', __('Présentation, ligne éditoriale et comités de la revue Tɩ́ɩ́ŋá'))
 @section('style')
     <link rel="stylesheet" href="{{ asset('assets/css/v2/revue.css') }}">
 @endsection
 @section('banner')
     @include('v2.partials.pagehead', [
-        'eyebrow' => 'La revue',
+        'eyebrow' => __('La revue'),
         'heading' => 'À propos de ' . tinga_setting('journal.name'),
-        'crumbs' => [['label' => 'Accueil', 'url' => route('home')], ['label' => 'La revue']],
+        'crumbs' => [['label' => __('Accueil'), 'url' => route('home')], ['label' => __('La revue')]],
     ])
 @endsection
 @section('web-content')
+    @include('v2.partials.fr-only')
     <div class="tg-rv">
         <div class="tg-prose">
-            <h2>Présentation</h2>
+            <h2>@lang('Présentation')</h2>
             {!! $presentation !!}
-            <h2>Ligne éditoriale</h2>
+            <h2>@lang('Ligne éditoriale')</h2>
             {!! $editorialLine !!}
             @if (trim(strip_tags($ethics)) !== '')
-                <h2>Éthique</h2>
+                <h2>@lang('Éthique')</h2>
                 {!! $ethics !!}
             @endif
         </div>
 
-        <h2 style="margin-top:32px">Comités</h2>
+        <h2 style="margin-top:32px">@lang('Comités')</h2>
         <div class="tg-rv-cards tg-rv-cards3">
             @foreach ($committees as $committee)
                 <section class="tg-rv-card" aria-labelledby="comite-{{ $committee->key }}">
                     <h3 id="comite-{{ $committee->key }}">{{ $committee->name }}</h3>
                     @if ($committee->members->isEmpty())
-                        <p>Liste à venir.</p>
+                        <p>@lang('Liste à venir.')</p>
                     @else
                         <ul>
                             @foreach ($committee->members as $m)
@@ -43,16 +44,16 @@
                         </ul>
                     @endif
                     @if (Route::has('web.administration.'.$committee->key))
-                        <a href="{{ route('web.administration.'.$committee->key) }}">Page du comité</a>
+                        <a href="{{ route('web.administration.'.$committee->key) }}">@lang('Page du comité')</a>
                     @endif
                 </section>
             @endforeach
         </div>
 
         <dl class="tg-rv-ident">
-            <div><dt>ISSN (en ligne)</dt><dd>{{ tinga_setting('journal.issn') }}</dd></div>
+            <div><dt>@lang('ISSN (en ligne)')</dt><dd>{{ tinga_setting('journal.issn') }}</dd></div>
             @if ($doiPrefix !== '')
-                <div><dt>Préfixe DOI</dt><dd>{{ $doiPrefix }}</dd></div>
+                <div><dt>@lang('Préfixe DOI')</dt><dd>{{ $doiPrefix }}</dd></div>
             @endif
         </dl>
     </div>

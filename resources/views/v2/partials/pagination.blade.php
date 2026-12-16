@@ -1,10 +1,10 @@
 @if ($paginator->hasPages())
-    <nav class="tg-pagination" aria-label="Pagination">
+    <nav class="tg-pagination" aria-label="@lang('Pagination')">
         <ul>
             @if ($paginator->onFirstPage())
-                <li><span class="tg-page-off">Précédent</span></li>
+                <li><span class="tg-page-off">@lang('Précédent')</span></li>
             @else
-                <li><a href="{{ $paginator->previousPageUrl() }}" rel="prev">Précédent</a></li>
+                <li><a href="{{ $paginator->previousPageUrl() }}" rel="prev">@lang('Précédent')</a></li>
             @endif
 
             @foreach ($elements as $element)
@@ -24,9 +24,9 @@
             @endforeach
 
             @if ($paginator->hasMorePages())
-                <li><a href="{{ $paginator->nextPageUrl() }}" rel="next">Suivant</a></li>
+                <li><a href="{{ $paginator->nextPageUrl() }}" rel="next">@lang('Suivant')</a></li>
             @else
-                <li><span class="tg-page-off">Suivant</span></li>
+                <li><span class="tg-page-off">@lang('Suivant')</span></li>
             @endif
         </ul>
     </nav>

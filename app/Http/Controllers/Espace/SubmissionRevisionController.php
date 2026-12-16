@@ -62,18 +62,18 @@ class SubmissionRevisionController extends Controller
             'manuscript' => ['required', 'file', 'mimes:'.implode(',', $cfg['extensions']), 'max:'.$cfg['max_kb']],
             'letter' => ['nullable', 'file', 'mimes:pdf,doc,docx,odt', 'max:5120'],
         ], [
-            'title.required' => 'Indiquez le titre de l\'article.',
-            'title_en.required' => 'Indiquez le titre en anglais.',
-            'abstract.required' => 'Rédigez le résumé en français.',
-            'abstract_en.required' => 'Rédigez l\'abstract en anglais.',
-            'keywords.required' => 'Indiquez les mots-clés en français.',
-            'keywords_en.required' => 'Indiquez les mots-clés en anglais.',
-            'discipline_id.required' => 'Choisissez une discipline.',
-            'response_text.required' => 'Rédigez votre réponse aux demandes de la rédaction.',
-            'manuscript.required' => 'Déposez la version révisée anonymisée du manuscrit.',
-            'manuscript.mimes' => 'Le manuscrit doit être au format DOC, DOCX ou PDF.',
+            'title.required' => __('Indiquez le titre de l\'article.'),
+            'title_en.required' => __('Indiquez le titre en anglais.'),
+            'abstract.required' => __('Rédigez le résumé en français.'),
+            'abstract_en.required' => __('Rédigez l\'abstract en anglais.'),
+            'keywords.required' => __('Indiquez les mots-clés en français.'),
+            'keywords_en.required' => __('Indiquez les mots-clés en anglais.'),
+            'discipline_id.required' => __('Choisissez une discipline.'),
+            'response_text.required' => __('Rédigez votre réponse aux demandes de la rédaction.'),
+            'manuscript.required' => __('Déposez la version révisée anonymisée du manuscrit.'),
+            'manuscript.mimes' => __('Le manuscrit doit être au format DOC, DOCX ou PDF.'),
             'manuscript.max' => 'Le manuscrit ne doit pas dépasser '.round($cfg['max_kb'] / 1024).' Mo.',
-            'letter.mimes' => 'La lettre de réponse doit être au format PDF, DOC, DOCX ou ODT.',
+            'letter.mimes' => __('La lettre de réponse doit être au format PDF, DOC, DOCX ou ODT.'),
         ]);
 
         $version = $this->nextVersion($submission);
@@ -106,24 +106,24 @@ class SubmissionRevisionController extends Controller
             }
 
             return redirect()->route('espace.submissions.show', $submission)
-                ->withErrors(['locked' => 'Cette soumission n\'attend plus de révisions.']);
+                ->withErrors(['locked' => __('Cette soumission n\'attend plus de révisions.')]);
         }
         EditorialMailer::notify('revisions_submitted', $submission, ['version' => $version]);
 
         return redirect()->route('espace.submissions.show', $submission)
-            ->with('success', 'Votre version révisée (version '.$version.') a été déposée. Les versions précédentes sont conservées.');
+            ->with('success', __('Votre version révisée (version :version) a été déposée. Les versions précédentes sont conservées.', ['version' => $version]));
     }
 
     public function message(Request $request, Submission $submission): RedirectResponse
     {
         $this->authorizeOwner($submission);
         abort_if($submission->isDraft(), 404);
-        $data = $request->validate(['text' => ['required', 'string', 'max:5000']], ['text.required' => 'Écrivez votre message.']);
+        $data = $request->validate(['text' => ['required', 'string', 'max:5000']], ['text.required' => __('Écrivez votre message.')]);
 
         $submission->messages()->create(['thread' => SubmissionMessage::THREAD_AUTHOR, 'user_id' => auth()->id(), 'text' => trim($data['text'])]);
         EditorialMailer::notify('message_posted', $submission, ['thread' => 'author', 'from' => 'author']);
 
-        return redirect(route('espace.submissions.show', $submission).'#messages')->with('success', 'Message envoyé à la rédaction.');
+        return redirect(route('espace.submissions.show', $submission).'#messages')->with('success', __('Message envoyé à la rédaction.'));
     }
 
     private function store1(Submission $submission, $upload, string $type, int $version): SubmissionFile
@@ -154,6 +154,6 @@ class SubmissionRevisionController extends Controller
         }
 
         return redirect()->route('espace.submissions.show', $submission)
-            ->withErrors(['locked' => 'Aucune révision n\'est demandée pour cette soumission.']);
+            ->withErrors(['locked' => __('Aucune révision n\'est demandée pour cette soumission.')]);
     }
 }

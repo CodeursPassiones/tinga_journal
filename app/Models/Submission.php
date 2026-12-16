@@ -200,7 +200,7 @@ class Submission extends Model
 
     public function stageLabel(): string
     {
-        return $this->isDraft() ? 'Brouillon' : (self::STAGES[$this->stage] ?? $this->stage);
+        return __($this->isDraft() ? 'Brouillon' : (self::STAGES[$this->stage] ?? $this->stage));
     }
 
     public function canTransitionTo(string $stage): bool

@@ -6,7 +6,7 @@
     $imageUrl = P::fileUrl($event->image_path);
 @endphp
 @section('title', $event->title . ' | Tɩ́ɩ́ŋá')
-@section('description', \Illuminate\Support\Str::limit(trim(preg_replace('/\s+/', ' ', strip_tags((string) P::markdown($event->description)))), 160) ?: 'Événement de la revue Tɩ́ɩ́ŋá.')
+@section('description', \Illuminate\Support\Str::limit(trim(preg_replace('/\s+/', ' ', strip_tags((string) P::markdown($event->description)))), 160) ?: __('Événement de la revue Tɩ́ɩ́ŋá.'))
 @if ($imageUrl)
     @section('og_image', $imageUrl)
 @endif
@@ -18,8 +18,8 @@
     <div class="tg-crumbs">
         <div class="tg-crumbs-in">
             <x-tg.breadcrumb :items="[
-                ['label' => 'Accueil', 'url' => route('home')],
-                ['label' => 'Événements', 'url' => route('v2.events.index')],
+                ['label' => __('Accueil'), 'url' => route('home')],
+                ['label' => __('Événements'), 'url' => route('v2.events.index')],
                 ['label' => $event->title],
             ]" />
         </div>
@@ -27,6 +27,7 @@
 @endsection
 
 @section('web-content')
+    @include('v2.partials.fr-only')
     <div class="tg-wrap ev-wrap">
         @if ($imageUrl)
             <figure class="ev-visual">
@@ -39,7 +40,7 @@
 
         <div class="ev-layout">
             <article>
-                <span class="ev-type {{ $upcoming ? '' : 'is-past' }}">{{ $event->type ? $event->type . ' · ' : '' }}{{ $upcoming ? 'À venir' : 'Passé' }}</span>
+                <span class="ev-type {{ $upcoming ? '' : 'is-past' }}">{{ $event->type ? $event->type . ' · ' : '' }}{{ $upcoming ? __('À venir') : __('Passé') }}</span>
                 <h1 class="ev-h1">{{ $event->title }}</h1>
 
                 @if ($event->description)
@@ -50,7 +51,7 @@
                 @endif
 
                 @if ($event->speakers->isNotEmpty())
-                    <h2 class="ev-h2">Intervenant·e·s</h2>
+                    <h2 class="ev-h2">@lang('Intervenant·e·s')</h2>
                     <ul class="ev-people tg-plain">
                         @foreach ($event->speakers as $speaker)
                             <li>
@@ -67,17 +68,17 @@
                 @endif
 
                 @if ($event->attachments->isNotEmpty())
-                    <h2 class="ev-h2">Pièces jointes</h2>
+                    <h2 class="ev-h2">@lang('Pièces jointes')</h2>
                     <ul class="ev-files tg-plain">
                         @foreach ($event->attachments as $file)
                             <li>
                                 <a href="{{ P::fileUrl($file->path) }}" download>
-                                    <span class="ev-ext" aria-hidden="true">PDF</span>
+                                    <span class="ev-ext" aria-hidden="true">@lang('PDF')</span>
                                     <span class="ev-file-label">
                                         <strong>{{ $file->label }}</strong>
                                         <small>PDF{{ $file->size ? ' · ' . P::size($file->size) : '' }}</small>
                                     </span>
-                                    <span class="ev-dl">Télécharger<span class="tg-sr"> {{ $file->label }}</span></span>
+                                    <span class="ev-dl">@lang('Télécharger')<span class="tg-sr"> {{ $file->label }}</span></span>
                                 </a>
                             </li>
                         @endforeach
@@ -86,24 +87,24 @@
             </article>
 
             <aside class="ev-info" aria-labelledby="ev-info-title">
-                <h2 id="ev-info-title">Informations pratiques</h2>
+                <h2 id="ev-info-title">@lang('Informations pratiques')</h2>
                 <dl>
-                    <dt>Dates</dt>
+                    <dt>@lang('Dates')</dt>
                     <dd>{{ P::dateRange($event) }}</dd>
                     @if ($event->schedule)
-                        <dt>Horaires</dt>
+                        <dt>@lang('Horaires')</dt>
                         <dd>{{ $event->schedule }}</dd>
                     @endif
                     @if ($event->location)
-                        <dt>Lieu</dt>
+                        <dt>@lang('Lieu')</dt>
                         <dd>{{ $event->location }}</dd>
                     @endif
                     @if ($event->entry)
-                        <dt>Entrée</dt>
+                        <dt>@lang('Entrée')</dt>
                         <dd>{{ $event->entry }}</dd>
                     @endif
                     @if ($contact)
-                        <dt>Contact</dt>
+                        <dt>@lang('Contact')</dt>
                         <dd>
                             @if (filter_var($contact, FILTER_VALIDATE_EMAIL))
                                 <a href="mailto:{{ $contact }}">{{ $contact }}</a>
@@ -114,7 +115,7 @@
                     @endif
                 </dl>
                 @if ($event->registration_url)
-                    <a class="tg-btn tg-btn-primary" href="{{ $event->registration_url }}" rel="noopener noreferrer" target="_blank">S'inscrire<span class="tg-sr"> (nouvelle fenêtre)</span></a>
+                    <a class="tg-btn tg-btn-primary" href="{{ $event->registration_url }}" rel="noopener noreferrer" target="_blank">@lang('S\'inscrire')<span class="tg-sr"> @lang('(nouvelle fenêtre)')</span></a>
                 @endif
             </aside>
         </div>

@@ -1,19 +1,19 @@
 @extends('v2.espace')
-@section('title', 'Mes évaluations - Tɩ́ɩ́ŋá')
+@section('title', __('Mes évaluations') . ' - Tɩ́ɩ́ŋá')
 @section('style')
     <link rel="stylesheet" href="{{ asset('assets/css/v2/soumission.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/css/v2/circuit.css') }}">
 @endsection
 @section('web-content')
-    <h1>Mes évaluations</h1>
-    <p class="tg-ad-lead">Évaluation en double aveugle : l'identité des auteurs ne vous est jamais communiquée.</p>
+    <h1>@lang('Mes évaluations')</h1>
+    <p class="tg-ad-lead">@lang('Évaluation en double aveugle : l\'identité des auteurs ne vous est jamais communiquée.')</p>
 
     @php
         $groups = [
-            ['Invitations en attente', $invitations, 'Aucune invitation en attente.'],
-            ['Évaluations à rendre', $todo, 'Aucune évaluation à rendre.'],
-            ['Évaluations rendues', $done, 'Aucune évaluation rendue.'],
-            ['Invitations déclinées', $declined, null],
+            [__('Invitations en attente'), $invitations, __('Aucune invitation en attente.')],
+            [__('Évaluations à rendre'), $todo, __('Aucune évaluation à rendre.')],
+            [__('Évaluations rendues'), $done, __('Aucune évaluation rendue.')],
+            [__('Invitations déclinées'), $declined, null],
         ];
     @endphp
     @foreach ($groups as $i => [$title, $items, $empty])
@@ -26,13 +26,13 @@
                 <div class="tg-sb-wrap">
                     <table class="tg-sb-table">
                         <caption class="tg-sr-only">{{ $title }}</caption>
-                        <thead><tr><th scope="col">Référence</th><th scope="col">Titre</th><th scope="col">Échéance</th><th scope="col">Statut</th></tr></thead>
+                        <thead><tr><th scope="col">@lang('Référence')</th><th scope="col">@lang('Titre')</th><th scope="col">@lang('Échéance')</th><th scope="col">@lang('Statut')</th></tr></thead>
                         <tbody>
                         @foreach ($items as $a)
                             <tr>
                                 <td class="tg-sb-mat">{{ $a->submission->matricule }}</td>
                                 <td><a href="{{ route('espace.reviews.show', $a) }}">{{ $a->submission->title }}</a></td>
-                                <td>{{ $a->due_at?->translatedFormat('j F Y') ?? '-' }}@if ($a->isLate()) <span class="tg-wf-days is-late">En retard</span>@endif</td>
+                                <td>{{ $a->due_at?->translatedFormat('j F Y') ?? '-' }}@if ($a->isLate()) <span class="tg-wf-days is-late">@lang('En retard')</span>@endif</td>
                                 <td><span class="tg-st tg-st-blue">{{ $a->statusLabel() }}</span></td>
                             </tr>
                         @endforeach

@@ -1,6 +1,6 @@
 {{-- Accueil : 2 prochains événements. Variable : $events (collection d'Event à venir). Bloc absent si vide. --}}
 @if (! empty($events) && $events->isNotEmpty() && Route::has('v2.events.show'))
-    <h2 class="tg-sec" style="margin-top: 34px">Événements à venir</h2>
+    <h2 class="tg-sec" style="margin-top: 34px">@lang('Événements à venir')</h2>
     <ul class="tg-arts">
         @foreach ($events as $event)
             <li class="tg-arts-noimg">
@@ -11,5 +11,5 @@
             </li>
         @endforeach
     </ul>
-    @if (Route::has('v2.events.index'))<a class="tg-more" href="{{ route('v2.events.index') }}">Tous les événements</a>@endif
+    @if (Route::has('v2.events.index'))<a class="tg-more" href="{{ route('v2.events.index') }}">@lang('Tous les événements')</a>@endif
 @endif

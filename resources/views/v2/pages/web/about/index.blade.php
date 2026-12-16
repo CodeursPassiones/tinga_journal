@@ -1,5 +1,5 @@
 @extends(tg_layout('base'))
-@section('title', 'Présentation | Tɩ́ɩ́ŋá')
+@section('title', __('Présentation') . ' | Tɩ́ɩ́ŋá')
 @section('description',
     'La revue Tɩ́ɩ́ŋá est le fruit d\'une initiative académique portée par le Laboratoire Langues,
     Littératures et Développement (LaLD)')
@@ -7,19 +7,20 @@
 
 @section('banner')
     @include('v2.partials.pagehead', [
-        'eyebrow' => 'La revue',
-        'heading' => 'À propos',
-        'crumbs' => [['label' => 'Accueil', 'url' => route('home')], ['label' => 'À propos']],
+        'eyebrow' => __('La revue'),
+        'heading' => __('À propos'),
+        'crumbs' => [['label' => __('Accueil'), 'url' => route('home')], ['label' => __('À propos')]],
     ])
 @endsection
 @section('web-content')
+    @include('v2.partials.fr-only')
     <div class="tg-wrap">
         <div class="tg-layout-menu tg-with-aside">
             @include('v2.partials.subnav')
 
             <div class="tg-prose">
                 <figure class="tg-figure">
-                    <img src="{{ asset('assets/images/A propos/A propos 1.jpg') }}" alt="Université de Kara" width="800" height="350">
+                    <img src="{{ asset('assets/images/A propos/A propos 1.jpg') }}" alt="@lang('Université de Kara')" width="800" height="350">
                 </figure>
 
                 <h2>Présentation de la revue Tɩ́ɩ́ŋá</h2>

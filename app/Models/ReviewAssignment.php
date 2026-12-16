@@ -101,7 +101,7 @@ class ReviewAssignment extends Model
 
     public function statusLabel(): string
     {
-        return self::STATUSES[$this->status] ?? (string) $this->status;
+        return __(self::STATUSES[$this->status] ?? (string) $this->status);
     }
 
     public function scopeForReviewer($query, User|int $user)

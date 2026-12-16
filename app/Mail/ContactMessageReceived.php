@@ -19,7 +19,7 @@ class ContactMessageReceived extends Mailable
     {
         return new Envelope(
             replyTo: [new Address($this->contactMessage->email, $this->contactMessage->name)],
-            subject: '[Contact] '.$this->contactMessage->subject,
+            subject: __('[Contact] :subject', ['subject' => $this->contactMessage->subject]),
         );
     }
 

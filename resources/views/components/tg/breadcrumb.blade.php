@@ -1,6 +1,6 @@
 @props(['items' => []])
 {{-- $items : liste de ['label' => ..., 'url' => ...] ; le dernier element est la page courante (url ignoree). --}}
-<nav class="tg-breadcrumb" aria-label="Fil d'Ariane">
+<nav class="tg-breadcrumb" aria-label="{{ __('Fil d\'Ariane') }}">
     <ol>
         @foreach ($items as $item)
             @if ($loop->last || empty($item['url']))

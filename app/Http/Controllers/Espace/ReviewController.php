@@ -66,11 +66,11 @@ class ReviewController extends Controller
             'answer' => ['required', Rule::in(['accept', 'decline'])],
             'reason' => ['nullable', 'required_if:answer,decline', 'string', 'max:2000'],
         ], [
-            'answer.required' => 'Choisissez d\'accepter ou de décliner l\'invitation.',
-            'reason.required_if' => 'Indiquez le motif de votre refus.',
+            'answer.required' => __('Choisissez d\'accepter ou de décliner l\'invitation.'),
+            'reason.required_if' => __('Indiquez le motif de votre refus.'),
         ]);
         if (! $assignment->isAwaitingResponse() || ! $assignment->submissionOpen()) {
-            return $this->back($assignment)->withErrors(['answer' => 'Cette invitation n\'attend plus de réponse.']);
+            return $this->back($assignment)->withErrors(['answer' => __('Cette invitation n\'attend plus de réponse.')]);
         }
 
         $accept = $data['answer'] === 'accept';
@@ -80,7 +80,7 @@ class ReviewController extends Controller
             auth()->user(), ['assignment_id' => $assignment->id, 'answer' => $data['answer'], 'reason' => $accept ? null : $data['reason']]);
         EditorialMailer::notify('reviewer_responded', $assignment->submission, ['assignment' => $assignment, 'answer' => $data['answer']]);
 
-        return $this->back($assignment)->with('success', $accept ? 'Invitation acceptée : le manuscrit anonymisé est disponible.' : 'Invitation déclinée. Merci de votre réponse.');
+        return $this->back($assignment)->with('success', $accept ? __('Invitation acceptée : le manuscrit anonymisé est disponible.') : __('Invitation déclinée. Merci de votre réponse.'));
     }
 
     /** Brouillon (action=draft) ou envoi définitif (action=submit) du rapport. */
@@ -88,7 +88,7 @@ class ReviewController extends Controller
     {
         $this->authorizeReviewer($assignment);
         if (! $assignment->canReview() || $assignment->review?->submitted_at) {
-            return $this->back($assignment)->withErrors(['review' => 'Ce rapport ne peut plus être modifié.']);
+            return $this->back($assignment)->withErrors(['review' => __('Ce rapport ne peut plus être modifié.')]);
         }
 
         $submit = $request->input('action') === 'submit';
@@ -103,13 +103,13 @@ class ReviewController extends Controller
             $rules['grid.'.$key] = [$req, 'integer', 'between:1,5'];
         }
         $messages = [
-            'verdict.required' => 'Choisissez une recommandation.',
-            'verdict.in' => 'Recommandation non valide.',
-            'comment_author.required' => 'Rédigez vos commentaires pour l\'auteur.',
-            'grid.required' => 'Notez chaque critère de 1 à 5.',
-            'grid.*.required' => 'Notez chaque critère de 1 à 5.',
-            'grid.*.between' => 'Chaque critère est noté de 1 à 5.',
-            'grid.*.integer' => 'Chaque critère est noté de 1 à 5.',
+            'verdict.required' => __('Choisissez une recommandation.'),
+            'verdict.in' => __('Recommandation non valide.'),
+            'comment_author.required' => __('Rédigez vos commentaires pour l\'auteur.'),
+            'grid.required' => __('Notez chaque critère de 1 à 5.'),
+            'grid.*.required' => __('Notez chaque critère de 1 à 5.'),
+            'grid.*.between' => __('Chaque critère est noté de 1 à 5.'),
+            'grid.*.integer' => __('Chaque critère est noté de 1 à 5.'),
         ];
         $data = $request->validate($rules, $messages);
 
@@ -129,7 +129,7 @@ class ReviewController extends Controller
         if (! $submit) {
             $review->save();
 
-            return $this->back($assignment)->with('success', 'Brouillon enregistré. Vous pourrez le compléter avant l\'envoi définitif.');
+            return $this->back($assignment)->with('success', __('Brouillon enregistré. Vous pourrez le compléter avant l\'envoi définitif.'));
         }
 
         $review->submitted_at = now();
@@ -140,7 +140,7 @@ class ReviewController extends Controller
             auth()->user(), ['assignment_id' => $assignment->id, 'verdict' => $review->verdict]);
         EditorialMailer::notify('review_submitted', $assignment->submission, ['assignment' => $assignment]);
 
-        return $this->back($assignment)->with('success', 'Votre rapport a été envoyé à la rédaction. Merci.');
+        return $this->back($assignment)->with('success', __('Votre rapport a été envoyé à la rédaction. Merci.'));
     }
 
     /** Manuscrit anonymisé uniquement, après acceptation de l'invitation, sous un nom de fichier neutre. */
@@ -161,9 +161,9 @@ class ReviewController extends Controller
     {
         $this->authorizeReviewer($assignment);
         if ($assignment->status === ReviewAssignment::STATUS_DECLINED) {
-            return $this->back($assignment)->withErrors(['text' => 'Vous avez décliné cette invitation.']);
+            return $this->back($assignment)->withErrors(['text' => __('Vous avez décliné cette invitation.')]);
         }
-        $data = $request->validate(['text' => ['required', 'string', 'max:5000']], ['text.required' => 'Écrivez votre message.']);
+        $data = $request->validate(['text' => ['required', 'string', 'max:5000']], ['text.required' => __('Écrivez votre message.')]);
 
         $assignment->submission->messages()->create([
             'thread' => SubmissionMessage::THREAD_REVIEWER, 'assignment_id' => $assignment->id,
@@ -171,7 +171,7 @@ class ReviewController extends Controller
         ]);
         EditorialMailer::notify('message_posted', $assignment->submission, ['thread' => 'reviewer', 'assignment' => $assignment, 'from' => 'reviewer']);
 
-        return redirect(route('espace.reviews.show', $assignment).'#messages')->with('success', 'Message envoyé à la rédaction.');
+        return redirect(route('espace.reviews.show', $assignment).'#messages')->with('success', __('Message envoyé à la rédaction.'));
     }
 
     private function authorizeReviewer(ReviewAssignment $assignment): void

@@ -45,24 +45,24 @@ class Reminders
             $reviewer = $a->reviewer;
             $s = $a->submission;
             $ref = $s->matricule.' (« '.$s->title.' »)';
-            $due = $a->due_at->translatedFormat('j F Y');
+            $due = fn () => $a->due_at->translatedFormat('j F Y');
             $url = EditorialMailer::reviewerUrl($a);
             $date = $a->due_at->format('Y-m-d');
 
             if ($left < 0) {
                 $key = 'late:'.$a->id.':'.$date;
-                $this->emit($log, $dry, $reviewer, 'rappels', 'review_late', $key, 'Évaluation en retard',
-                    'L\'échéance du '.$due.' est dépassée pour l\'article '.$ref.'. Merci de rendre votre rapport dès que possible.', $url, 'évaluation en retard');
+                $this->emit($log, $dry, $reviewer, 'rappels', 'review_late', $key, fn () => __('Évaluation en retard'),
+                    fn () => __('L\'échéance du :date est dépassée pour l\'article :ref. Merci de rendre votre rapport dès que possible.', ['date' => $due(), 'ref' => $ref]), $url, 'évaluation en retard');
                 foreach (Notifier::staff() as $staff) {
-                    $this->emit($log, $dry, $staff, 'redaction', 'review_late_staff', 'late:'.$a->id.':'.$date, 'Évaluation en retard',
-                        $reviewer->fullName().' n\'a pas rendu son rapport sur '.$ref.' (échéance du '.$due.').',
+                    $this->emit($log, $dry, $staff, 'redaction', 'review_late_staff', 'late:'.$a->id.':'.$date, fn () => __('Évaluation en retard'),
+                        fn () => __(':name n\'a pas rendu son rapport sur :ref (échéance du :date).', ['name' => $reviewer->fullName(), 'ref' => $ref, 'date' => $due()]),
                         EditorialMailer::staffUrl($s), 'évaluation en retard (rédaction)');
                 }
             } elseif ($left <= 7) {
                 $tier = $left <= 1 ? 'd1' : 'd7';
                 $this->emit($log, $dry, $reviewer, 'rappels', 'review_due_'.$tier, $tier.':'.$a->id.':'.$date,
-                    $tier === 'd1' ? 'Évaluation à rendre demain' : 'Évaluation à rendre dans '.$left.' jours',
-                    'L\'évaluation de l\'article '.$ref.' est attendue pour le '.$due.'.', $url, 'évaluation '.($tier === 'd1' ? 'J-1' : 'J-7'));
+                    fn () => $tier === 'd1' ? __('Évaluation à rendre demain') : __('Évaluation à rendre dans :count jours', ['count' => $left]),
+                    fn () => __('L\'évaluation de l\'article :ref est attendue pour le :date.', ['ref' => $ref, 'date' => $due()]), $url, 'évaluation '.($tier === 'd1' ? 'J-1' : 'J-7'));
             }
         }
     }
@@ -78,8 +78,8 @@ class Reminders
             }
             $tier = $left <= 1 ? 'd1' : 'd7';
             $this->emit($log, $dry, $s->author, 'rappels', 'revision_due_'.$tier, $tier.':'.$s->id.':'.$s->revision_due_at->format('Y-m-d'),
-                $tier === 'd1' ? 'Version révisée attendue demain' : 'Version révisée attendue dans '.$left.' jours',
-                'La version révisée de votre soumission '.$s->matricule.' (« '.$s->title.' ») est attendue pour le '.$s->revision_due_at->translatedFormat('j F Y').'.',
+                fn () => $tier === 'd1' ? __('Version révisée attendue demain') : __('Version révisée attendue dans :count jours', ['count' => $left]),
+                fn () => __('La version révisée de votre soumission :matricule (« :title ») est attendue pour le :date.', ['matricule' => $s->matricule, 'title' => $s->title, 'date' => $s->revision_due_at->translatedFormat('j F Y')]),
                 EditorialMailer::authorUrl($s), 'révision '.($tier === 'd1' ? 'J-1' : 'J-7'));
         }
     }
@@ -92,21 +92,25 @@ class Reminders
             return;
         }
         $days = (int) config('tinga.workflow.stage_days', 30);
-        $lines = $late->take(10)->map(fn ($s) => $s->matricule.' : '.$s->daysInStage().' jours ('.$s->stageLabel().')')->implode(' ; ');
-        $body = $late->count().' dossier'.($late->count() > 1 ? 's dépassent' : ' dépasse').' l\'objectif de '.$days.' jours par étape. '.$lines.($late->count() > 10 ? ' ; …' : '');
+        $body = function () use ($late, $days) {
+            $lines = $late->take(10)->map(fn ($s) => $s->matricule.' : '.__(':count jours', ['count' => $s->daysInStage()]).' ('.$s->stageLabel().')')->implode(' ; ');
+
+            return trans_choice(':count dossier dépasse l\'objectif de :days jours par étape.|:count dossiers dépassent l\'objectif de :days jours par étape.', $late->count(), ['days' => $days]).' '.$lines.($late->count() > 10 ? ' ; …' : '');
+        };
 
         foreach (Notifier::staff() as $staff) {
             $this->emit($log, $dry, $staff, 'rappels', 'overdue_summary', 'overdue:'.$today->format('o-\WW'),
-                'Dossiers en retard', $body, route('admin.submissions.index', [], false), 'résumé des dossiers en retard');
+                fn () => __('Dossiers en retard'), $body, route('admin.submissions.index', [], false), 'résumé des dossiers en retard');
         }
     }
 
-    private function emit(array &$log, bool $dry, $user, string $category, string $event, string $key, string $title, string $body, string $url, string $kind): void
+    private function emit(array &$log, bool $dry, $user, string $category, string $event, string $key, string|\Closure $title, string|\Closure $body, string $url, string $kind): void
     {
         if (Notifier::alreadySent($user, $event, $key)) {
             return;
         }
-        $log[] = ['kind' => $kind, 'to' => $user->email, 'text' => $title.' : '.$body];
+        // Le journal (sortie console) reste en français ; la notification est composée dans la langue du destinataire.
+        $log[] = ['kind' => $kind, 'to' => $user->email, 'text' => Locale::with('fr', fn () => value($title).' : '.value($body))];
         if (! $dry) {
             Notifier::send($user, $category, $event, $title, $body, $url, null, true, $key);
         }

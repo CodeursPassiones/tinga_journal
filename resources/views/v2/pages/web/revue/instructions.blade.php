@@ -1,22 +1,22 @@
 @extends(tg_layout('base'))
-@section('title', 'Instructions aux auteurs | Tɩ́ɩ́ŋá')
-@section('description', 'Normes, instructions aux auteurs et aux rapporteurs, charte éthique de la revue Tɩ́ɩ́ŋá')
+@section('title', __('Instructions aux auteurs') . ' | Tɩ́ɩ́ŋá')
+@section('description', __('Normes, instructions aux auteurs et aux rapporteurs, charte éthique de la revue Tɩ́ɩ́ŋá'))
 @section('style')
     <link rel="stylesheet" href="{{ asset('assets/css/v2/revue.css') }}">
 @endsection
 @section('banner')
     @include('v2.partials.pagehead', [
-        'eyebrow' => 'Auteurs et rapporteurs',
-        'heading' => 'Instructions',
-        'crumbs' => [['label' => 'Accueil', 'url' => route('home')], ['label' => 'Instructions']],
+        'eyebrow' => __('Auteurs et rapporteurs'),
+        'heading' => __('Instructions'),
+        'crumbs' => [['label' => __('Accueil'), 'url' => route('home')], ['label' => __('Instructions')]],
     ])
 @endsection
 @php
     $cards = [
-        ['Normes APA (7e éd.)', 'Toutes les références suivent le style APA : citations dans le texte (auteur, année) et liste finale.', ['apa'], 'web.instructions.normes', 'Normes éditoriales'],
-        ['Instructions aux auteurs', 'Manuscrit anonymisé, résumés en français et en anglais, mots-clés, mise en forme. Modèles à télécharger.', ['template', 'other'], 'web.instructions.normes', 'Lire les instructions'],
-        ['Instructions aux rapporteurs', 'Grille d\'évaluation en double aveugle : pertinence, méthode, apport, forme.', ['grid'], 'web.instructions.rapporteurs', 'Lire les instructions'],
-        ['Charte éthique', 'Originalité, absence de plagiat, déclaration des conflits d\'intérêts et des financements.', ['charter'], null, null],
+        [__('Normes APA (7e éd.)'), __('Toutes les références suivent le style APA : citations dans le texte (auteur, année) et liste finale.'), ['apa'], 'web.instructions.normes', __('Normes éditoriales')],
+        [__('Instructions aux auteurs'), __('Manuscrit anonymisé, résumés en français et en anglais, mots-clés, mise en forme. Modèles à télécharger.'), ['template', 'other'], 'web.instructions.normes', __('Lire les instructions')],
+        [__('Instructions aux rapporteurs'), __('Grille d\'évaluation en double aveugle : pertinence, méthode, apport, forme.'), ['grid'], 'web.instructions.rapporteurs', __('Lire les instructions')],
+        [__('Charte éthique'), __('Originalité, absence de plagiat, déclaration des conflits d\'intérêts et des financements.'), ['charter'], null, null],
     ];
 @endphp
 @section('web-content')
@@ -31,7 +31,7 @@
                         <ul class="tg-rv-docs">
                             @foreach ($items as $d)
                                 <li><a href="{{ Storage::disk('public')->url($d->path) }}" download>{{ $d->label }}</a>
-                                    <small>({{ strtoupper(pathinfo($d->path, PATHINFO_EXTENSION)) }}@if ($d->size), {{ number_format($d->size / 1048576, 1, ',', ' ') }} Mo @endif)</small></li>
+                                    <small>({{ strtoupper(pathinfo($d->path, PATHINFO_EXTENSION)) }}@if ($d->size), {{ number_format($d->size / 1048576, 1, __(','), __(' ')) }} @lang('Mo') @endif)</small></li>
                             @endforeach
                         </ul>
                     @endif
@@ -43,8 +43,8 @@
         </div>
         @if ($url = \App\Support\Menu::submitUrl())
             <div class="tg-rv-cta">
-                <p>Prêt·e à proposer un article ?</p>
-                <a class="tg-btn tg-btn-primary" href="{{ $url }}">Soumettre un article</a>
+                <p>@lang('Prêt·e à proposer un article ?')</p>
+                <a class="tg-btn tg-btn-primary" href="{{ $url }}">@lang('Soumettre un article')</a>
             </div>
         @endif
     </div>

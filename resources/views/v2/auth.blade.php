@@ -1,11 +1,12 @@
 <!doctype html>
-<html lang="fr">
+<html lang="{{ app()->getLocale() }}">
 
 <head>
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     @include('partials.seo-head')
+    @include('v2.partials.hreflang')
     <link rel="apple-touch-icon" href="{{ asset('assets/apple-touch-icon.png') }}">
     <link rel="icon" href="{{ asset('assets/images/favicon.png') }}" type="image/x-icon">
 
@@ -22,10 +23,13 @@
                 <img src="{{ asset('assets/images/logo-templates/logo.png') }}" alt="" width="56" height="43">
                 <span>
                     <span class="tg-auth-name">Tɩ́ɩ́ŋá</span>
-                    <span class="tg-auth-tagline">Revue Langues, Littératures, Arts et Culture</span>
+                    <span class="tg-auth-tagline">@lang('Revue Langues, Littératures, Arts et Culture')</span>
                 </span>
             </a>
-            <a class="tg-auth-back" href="{{ route('home') }}">Retour au site de la revue</a>
+            <a class="tg-auth-back" href="{{ route('home') }}">@lang('Retour au site de la revue')</a>
+            @if ($tgLangUrl = \App\Support\Menu::languageUrl())
+                <a class="tg-auth-back" href="{{ $tgLangUrl }}" rel="nofollow" hreflang="{{ \App\Support\Locale::other() }}" lang="{{ \App\Support\Locale::other() }}">{{ \App\Support\Locale::other() === 'en' ? 'English' : 'Français' }}</a>
+            @endif
         </div>
     </header>
 
@@ -34,7 +38,7 @@
     </main>
 
     <footer class="tg-auth-footer">
-        <span>Laboratoire LaLD · Université de Kara</span>
+        <span>@lang('Laboratoire LaLD · Université de Kara')</span>
         <span>ISSN 3078-3992</span>
     </footer>
 

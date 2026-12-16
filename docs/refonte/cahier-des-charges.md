@@ -120,6 +120,8 @@ En-tête : lien « English » (§11), « Connexion » / nom + « Mon espace » s
 
 Interface traduite (`lang/fr`, `lang/en`, toutes les chaînes via `__()`), sélecteur « English / Français » dans l'en-tête, choix mémorisé en session (et `?lang=`), `<html lang>` et `hreflang` corrects. Contenus : champs EN quand ils existent (titre, résumé), sinon contenu français. Pas de traduction automatique.
 
+**Mise en œuvre (lot J, #56).** Le texte français sert de clé : `lang/…` n'est pas utilisé (le dossier `resources/lang` prime) ; les traductions anglaises sont dans `resources/lang/en.json` (+ `resources/lang/{fr,en}/v2.php` pour les clés techniques). En français, `__()` renvoie le texte tel quel. Sélecteur : `lang.switch` (`/langue/{fr|en}?retour=/chemin`, GET ou POST), middleware `SetLocale` (session > `users.locale` > `fr`, seulement si le flag v2 est actif, `/admin` reste en français). Le paramètre `?hl=fr|en` (hreflang) remplace `?lang=` qui est déjà le filtre de langue des publications. Contenus : `title_en` / `en_abstract` des articles ; les actualités, appels, événements, pages légales, comités et normes n'ont pas de version anglaise (mention « Available in French only. »). Notifications et courriels sont composés dans la langue du destinataire (`users.locale`).
+
 ## 12. Routes et fichiers par lot (posé par le lot 0, #46)
 
 ### Mécanisme

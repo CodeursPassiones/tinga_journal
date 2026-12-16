@@ -97,8 +97,8 @@ class Notifier
         User $user,
         string $category,
         string $event,
-        string $title,
-        string $body,
+        string|\Closure $title,
+        string|\Closure $body,
         ?string $url = null,
         ?Mailable $mail = null,
         bool $email = true,
@@ -108,6 +108,9 @@ class Notifier
         if ($key !== null && self::alreadySent($user, $event, $key)) {
             return null;
         }
+
+        // Refonte J : textes composés dans la langue du destinataire (`users.locale`), pas dans celle de l'auteur de l'action.
+        [$title, $body] = Locale::with(Locale::forUser($user), fn () => [value($title), value($body)]);
 
         $notification = null;
         try {
@@ -127,7 +130,7 @@ class Notifier
         if ($email && self::emailEnabled($user, $category)) {
             try {
                 $mailable = $mail ?? new NotificationMail($title, $body, $url ? url($url) : null, $user->firstname);
-                $pending = Mail::to($user->email);
+                $pending = Mail::to($user);
                 config('queue.default') === 'sync' ? $pending->send($mailable) : $pending->queue($mailable);
             } catch (\Throwable $e) {
                 report($e);

@@ -35,7 +35,7 @@
                 @yield('auth-links')
             </div>
         </div>
-        <p class="tg-auth-help">Un problème d'accès ? <a href="mailto:tiingalald@gmail.com">Écrire à tiingalald@gmail.com</a></p>
+        <p class="tg-auth-help">@lang('Un problème d\'accès ?') <a href="mailto:tiingalald@gmail.com">{{ __('Écrire à :email', ['email' => 'tiingalald@gmail.com']) }}</a></p>
     </div>
 @endsection
 

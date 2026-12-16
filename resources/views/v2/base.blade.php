@@ -1,11 +1,12 @@
 <!doctype html>
-<html lang="fr">
+<html lang="{{ app()->getLocale() }}">
 
 <head>
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     @include('partials.seo-head')
+    @include('v2.partials.hreflang')
     <link rel="apple-touch-icon" href="{{ asset('assets/apple-touch-icon.png') }}">
     <link rel="icon" href="{{ asset('assets/images/favicon.png') }}" type="image/x-icon">
 
@@ -16,7 +17,7 @@
 </head>
 
 <body class="tg-v2">
-    <a class="tg-skip" href="#tg-main">Aller au contenu</a>
+    <a class="tg-skip" href="#tg-main">@lang('Aller au contenu')</a>
     @include('v2.partials.header')
     @yield('banner')
     <main id="tg-main" tabindex="-1">

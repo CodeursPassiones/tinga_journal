@@ -10,6 +10,7 @@
     ])
 @endsection
 @section('web-content')
+    @include('v2.partials.fr-only')
     <div class="tg-wrap">
         <div class="tg-layout-menu">
             @include('v2.partials.subnav')

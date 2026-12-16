@@ -36,18 +36,18 @@ class RegisterWebController extends Controller
             'password' => ['required', 'confirmed', Password::min(10)->letters()->numbers()],
             'terms' => ['accepted'],
         ], [
-            'firstname.required' => 'Indiquez votre prénom.',
-            'lastname.required' => 'Indiquez votre nom.',
-            'email.required' => 'Indiquez votre adresse électronique.',
-            'email.email' => 'Cette adresse électronique n\'est pas valide.',
-            'institution.required' => 'Indiquez votre institution.',
-            'orcid.unique' => 'Cet identifiant ORCID est déjà associé à un compte.',
-            'password.required' => 'Choisissez un mot de passe.',
-            'password.confirmed' => 'La confirmation du mot de passe ne correspond pas.',
-            'password.min' => 'Le mot de passe doit contenir au moins 10 caractères.',
-            'password.letters' => 'Le mot de passe doit contenir au moins une lettre.',
-            'password.numbers' => 'Le mot de passe doit contenir au moins un chiffre.',
-            'terms.accepted' => 'Vous devez accepter les conditions d\'utilisation pour créer un compte.',
+            'firstname.required' => __('Indiquez votre prénom.'),
+            'lastname.required' => __('Indiquez votre nom.'),
+            'email.required' => __('Indiquez votre adresse électronique.'),
+            'email.email' => __('Cette adresse électronique n\'est pas valide.'),
+            'institution.required' => __('Indiquez votre institution.'),
+            'orcid.unique' => __('Cet identifiant ORCID est déjà associé à un compte.'),
+            'password.required' => __('Choisissez un mot de passe.'),
+            'password.confirmed' => __('La confirmation du mot de passe ne correspond pas.'),
+            'password.min' => __('Le mot de passe doit contenir au moins 10 caractères.'),
+            'password.letters' => __('Le mot de passe doit contenir au moins une lettre.'),
+            'password.numbers' => __('Le mot de passe doit contenir au moins un chiffre.'),
+            'terms.accepted' => __('Vous devez accepter les conditions d\'utilisation pour créer un compte.'),
         ]);
 
         $email = mb_strtolower(trim($data['email']));
@@ -66,7 +66,7 @@ class RegisterWebController extends Controller
             'password' => $data['password'],
             'status' => User::STATUS_PENDING,
             'accepted_terms_at' => now(),
-            'locale' => 'fr',
+            'locale' => \App\Support\Locale::current(),
         ]);
         $user->assignRole('author');
 
@@ -96,7 +96,7 @@ class RegisterWebController extends Controller
             $user->forceFill(['status' => User::STATUS_ACTIVE])->save();
         }
 
-        return redirect()->route('login')->with('success', 'Votre adresse électronique est confirmée. Vous pouvez maintenant vous connecter.');
+        return redirect()->route('login')->with('success', __('Votre adresse électronique est confirmée. Vous pouvez maintenant vous connecter.'));
     }
 
     /** Renvoi du courriel de vérification (réponse neutre). */

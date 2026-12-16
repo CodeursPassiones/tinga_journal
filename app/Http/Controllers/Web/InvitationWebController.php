@@ -30,12 +30,12 @@ class InvitationWebController extends Controller
             'password' => ['required', 'confirmed', Password::min(10)->letters()->numbers()],
             'terms' => ['accepted'],
         ], [
-            'password.required' => 'Choisissez un mot de passe.',
-            'password.confirmed' => 'La confirmation du mot de passe ne correspond pas.',
-            'password.min' => 'Le mot de passe doit contenir au moins 10 caractères.',
-            'password.letters' => 'Le mot de passe doit contenir au moins une lettre.',
-            'password.numbers' => 'Le mot de passe doit contenir au moins un chiffre.',
-            'terms.accepted' => 'Vous devez accepter les conditions d\'utilisation pour activer votre compte.',
+            'password.required' => __('Choisissez un mot de passe.'),
+            'password.confirmed' => __('La confirmation du mot de passe ne correspond pas.'),
+            'password.min' => __('Le mot de passe doit contenir au moins 10 caractères.'),
+            'password.letters' => __('Le mot de passe doit contenir au moins une lettre.'),
+            'password.numbers' => __('Le mot de passe doit contenir au moins un chiffre.'),
+            'terms.accepted' => __('Vous devez accepter les conditions d\'utilisation pour activer votre compte.'),
         ]);
 
         $user->forceFill([
@@ -45,6 +45,6 @@ class InvitationWebController extends Controller
             'email_verified_at' => $user->email_verified_at ?? now(), // l'invité a reçu le lien sur son adresse
         ])->save();
 
-        return redirect()->route('login')->with('success', 'Votre compte est activé. Vous pouvez maintenant vous connecter.');
+        return redirect()->route('login')->with('success', __('Votre compte est activé. Vous pouvez maintenant vous connecter.'));
     }
 }

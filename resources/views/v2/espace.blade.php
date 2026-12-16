@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr">
+<html lang="{{ app()->getLocale() }}">
 
 <head>
     <meta charset="utf-8">
@@ -23,40 +23,40 @@
     $tgNotifUrl = \App\Support\Menu::notificationsUrl();
     $tgAdminUrl = \App\Support\Menu::adminUrl($tgUser);
     $tgAccountUrl = \App\Support\Menu::accountUrl($tgUser);
-    $tgRoleLabels = ['admin' => 'Rédaction en chef', 'manager' => 'Gestion', 'reviewer' => 'Évaluateur', 'author' => 'Auteur'];
+    $tgRoleLabels = ['admin' => __('Rédaction en chef'), 'manager' => __('Gestion'), 'reviewer' => __('Évaluateur'), 'author' => __('Auteur')];
     $tgRoles = collect($tgRoleLabels)->filter(fn ($label, $role) => $tgUser->hasRole($role))->values()->implode(' · ');
 @endphp
 
 <body class="tg-v2 tg-admin tg-espace">
     @include('v2.partials.admin-icons')
-    <a class="tg-skip" href="#tg-main">Aller au contenu</a>
+    <a class="tg-skip" href="#tg-main">@lang('Aller au contenu')</a>
 
     <header class="tg-ad-top">
         <button type="button" class="tg-ad-burger" id="tgAdminMenuBtn" aria-controls="tg-ad-side" aria-expanded="false">
-            <svg class="tg-ico" aria-hidden="true"><use href="#tg-i-menu" /></svg> Menu
+            <svg class="tg-ico" aria-hidden="true"><use href="#tg-i-menu" /></svg> @lang('Menu')
         </button>
         <a class="tg-ad-brand" href="{{ route('espace.dashboard') }}">
             <img src="{{ asset('assets/images/logo-templates/logo.png') }}" alt="" width="36" height="28">
-            <span>Tɩ́ɩ́ŋá <small>Espace</small></span>
+            <span>Tɩ́ɩ́ŋá <small>@lang('Espace')</small></span>
         </a>
         @if ($tgAdminUrl)
-            <a class="tg-ad-viewsite" href="{{ $tgAdminUrl }}">Administration</a>
+            <a class="tg-ad-viewsite" href="{{ $tgAdminUrl }}">@lang('Administration')</a>
         @endif
-        <a class="tg-ad-viewsite" href="{{ route('home') }}">Voir le site
+        <a class="tg-ad-viewsite" href="{{ route('home') }}">@lang('Voir le site')
             <svg class="tg-ico" aria-hidden="true"><use href="#tg-i-external" /></svg></a>
 
         @if ($tgNotifUrl)
             <a class="tg-ad-bell" href="{{ $tgNotifUrl }}" id="tgBell">
-                Notifications
+                @lang('Notifications')
                 @if ($tgUnread > 0)
-                    <span class="tg-ad-badge" aria-label="{{ $tgUnread }} non lues">{{ $tgUnread }}</span>
+                    <span class="tg-ad-badge" aria-label="{{ __(':count non lues', ['count' => $tgUnread]) }}">{{ $tgUnread }}</span>
                 @endif
             </a>
         @else
             <span class="tg-ad-bell" id="tgBell">
-                Notifications
+                @lang('Notifications')
                 @if ($tgUnread > 0)
-                    <span class="tg-ad-badge" aria-label="{{ $tgUnread }} non lues">{{ $tgUnread }}</span>
+                    <span class="tg-ad-badge" aria-label="{{ __(':count non lues', ['count' => $tgUnread]) }}">{{ $tgUnread }}</span>
                 @endif
             </span>
         @endif
@@ -67,15 +67,18 @@
             </summary>
             <ul>
                 @if ($tgAccountUrl)
-                    <li><a href="{{ $tgAccountUrl }}">Mon compte</a></li>
+                    <li><a href="{{ $tgAccountUrl }}">@lang('Mon compte')</a></li>
                 @endif
-                <li><a href="{{ route('logout') }}">Déconnexion</a></li>
+                @if ($tgLangUrl = \App\Support\Menu::languageUrl())
+                    <li><a href="{{ $tgLangUrl }}" rel="nofollow" hreflang="{{ \App\Support\Locale::other() }}" lang="{{ \App\Support\Locale::other() }}">{{ \App\Support\Locale::other() === 'en' ? 'English' : 'Français' }}</a></li>
+                @endif
+                <li><a href="{{ route('logout') }}">@lang('Déconnexion')</a></li>
             </ul>
         </details>
     </header>
 
     <div class="tg-ad-shell">
-        <nav id="tg-ad-side" class="tg-ad-side" aria-label="Espace">
+        <nav id="tg-ad-side" class="tg-ad-side" aria-label="@lang('Espace')">
             @foreach ($tgGroups as $tgGroup)
                 @if ($tgGroup['title'])
                     <h2>{{ $tgGroup['title'] }}</h2>

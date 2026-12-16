@@ -1,4 +1,4 @@
-<ol class="tg-sb-steps" aria-label="Étapes de la soumission">
+<ol class="tg-sb-steps" aria-label="@lang('Étapes de la soumission')">
     @foreach ($steps as $n => $label)
         <li @if ($n === $step) aria-current="step" @endif class="{{ $n < $step ? 'is-done' : '' }}">
             <b aria-hidden="true">{{ $n }}</b>

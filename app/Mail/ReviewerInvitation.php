@@ -21,7 +21,7 @@ class ReviewerInvitation extends Mailable
     {
         $m = $this->assignment->submission->matricule;
 
-        return new Envelope(subject: ($this->reminder ? 'Rappel : ' : '').'Invitation à évaluer un article ('.$m.') - Tɩ́ɩ́ŋá');
+        return new Envelope(subject: ($this->reminder ? __('Rappel : ') : '').__('Invitation à évaluer un article (:matricule) - Tɩ́ɩ́ŋá', ['matricule' => $m]));
     }
 
     public function content(): Content
