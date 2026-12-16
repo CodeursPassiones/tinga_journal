@@ -46,7 +46,7 @@ class ProfileController extends Controller
     {
         $request->validate([
             'current_password' => ['required', 'current_password'],
-            'password' => ['required', 'confirmed', 'different:current_password', Password::min(10)->letters()->numbers()],
+            'password' => ['required', 'confirmed', 'different:current_password', Password::defaults()],
         ], [
             'current_password.required' => __('Indiquez votre mot de passe actuel.'),
             'current_password.current_password' => __('Le mot de passe actuel est incorrect.'),

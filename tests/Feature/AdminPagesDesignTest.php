@@ -330,7 +330,7 @@ class AdminPagesDesignTest extends TestCase
             $email = 'new'.($v2 ? '2' : '1').'@example.test';
             $this->postJson('/admin/users/store', [
                 'lastname' => 'DUPONT', 'firstname' => 'Awa', 'email' => $email, 'role' => 'author',
-                'password' => 'motdepasse-test', 'password_confirmation' => 'motdepasse-test',
+                'password' => 'motdepasse-test1', 'password_confirmation' => 'motdepasse-test1',
             ])->assertOk()->assertJson(['ok' => true]);
             $u = User::where('email', $email)->firstOrFail();
             $this->postJson('/admin/users/update', ['user_id' => $u->id, 'lastname' => 'MARTIN', 'firstname' => 'Awa', 'email' => $email, 'role' => 'reviewer'])->assertOk()->assertJson(['ok' => true]);

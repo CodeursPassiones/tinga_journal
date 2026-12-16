@@ -9,7 +9,7 @@
         <div class="tg-field">
             <label class="tg-label" for="new_password">Nouveau mot de passe <span class="tg-req" aria-hidden="true">*</span></label>
             <input type="password" name="new_password" id="new_password" class="tg-input" autocomplete="new-password" required aria-describedby="new_password_help">
-            <p class="tg-help" id="new_password_help">8 caractères minimum, différent du mot de passe actuel.</p>
+            <p class="tg-help" id="new_password_help">10 caractères minimum dont une lettre et un chiffre, différent du mot de passe actuel.</p>
         </div>
         <div class="tg-field">
             <label class="tg-label" for="new_password_confirmation">Confirmer le mot de passe <span class="tg-req" aria-hidden="true">*</span></label>
