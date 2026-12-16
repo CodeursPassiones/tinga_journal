@@ -40,6 +40,7 @@
         <p class="tg-ad-empty">Aucune soumission.</p>
     @else
         <div class="tg-sb-wrap">
+            <div class="tg-ad-tablewrap">
             <table class="tg-sb-table">
                 <caption class="tg-sr-only">Soumissions reçues</caption>
                 <thead><tr><th scope="col">Matricule</th><th scope="col">Titre et auteur</th><th scope="col">Discipline</th><th scope="col">Étape</th><th scope="col">Depuis</th><th scope="col"><span class="tg-sr-only">Actions</span></th></tr></thead>
@@ -57,6 +58,7 @@
                 @endforeach
                 </tbody>
             </table>
+</div>
         </div>
         {{ $submissions->links('v2.partials.pagination') }}
     @endif

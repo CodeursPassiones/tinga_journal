@@ -23,6 +23,7 @@
     $tgNotifUrl = \App\Support\Menu::notificationsUrl();
     $tgAdminUrl = \App\Support\Menu::adminUrl($tgUser);
     $tgAccountUrl = \App\Support\Menu::accountUrl($tgUser);
+    $tgLangUrl = \App\Support\Menu::languageUrl();
     $tgRoleLabels = ['admin' => __('Rédaction en chef'), 'manager' => __('Gestion'), 'reviewer' => __('Évaluateur'), 'author' => __('Auteur')];
     $tgRoles = collect($tgRoleLabels)->filter(fn ($label, $role) => $tgUser->hasRole($role))->values()->implode(' · ');
 @endphp
@@ -47,14 +48,14 @@
 
         @if ($tgNotifUrl)
             <a class="tg-ad-bell" href="{{ $tgNotifUrl }}" id="tgBell">
-                @lang('Notifications')
+                <svg class="tg-ico" aria-hidden="true"><use href="#tg-i-bell" /></svg><span class="tg-ad-bell-label">@lang('Notifications')</span>
                 @if ($tgUnread > 0)
                     <span class="tg-ad-badge" aria-label="{{ __(':count non lues', ['count' => $tgUnread]) }}">{{ $tgUnread }}</span>
                 @endif
             </a>
         @else
             <span class="tg-ad-bell" id="tgBell">
-                @lang('Notifications')
+                <svg class="tg-ico" aria-hidden="true"><use href="#tg-i-bell" /></svg><span class="tg-ad-bell-label">@lang('Notifications')</span>
                 @if ($tgUnread > 0)
                     <span class="tg-ad-badge" aria-label="{{ __(':count non lues', ['count' => $tgUnread]) }}">{{ $tgUnread }}</span>
                 @endif
@@ -69,7 +70,7 @@
                 @if ($tgAccountUrl)
                     <li><a href="{{ $tgAccountUrl }}">@lang('Mon compte')</a></li>
                 @endif
-                @if ($tgLangUrl = \App\Support\Menu::languageUrl())
+                @if ($tgLangUrl)
                     <li><a href="{{ $tgLangUrl }}" rel="nofollow" hreflang="{{ \App\Support\Locale::other() }}" lang="{{ \App\Support\Locale::other() }}">{{ \App\Support\Locale::other() === 'en' ? 'English' : 'Français' }}</a></li>
                 @endif
                 <li><a href="{{ route('logout') }}">@lang('Déconnexion')</a></li>
@@ -89,6 +90,19 @@
                     @endforeach
                 </ul>
             @endforeach
+            <ul class="tg-ad-side-user">
+                <li><a href="{{ route('home') }}">@lang('Voir le site')</a></li>
+                @if ($tgAdminUrl)
+                    <li><a href="{{ $tgAdminUrl }}">@lang('Administration')</a></li>
+                @endif
+                @if ($tgAccountUrl)
+                    <li><a href="{{ $tgAccountUrl }}">@lang('Mon compte')</a></li>
+                @endif
+                @if ($tgLangUrl)
+                    <li><a href="{{ $tgLangUrl }}" rel="nofollow" hreflang="{{ \App\Support\Locale::other() }}" lang="{{ \App\Support\Locale::other() }}">{{ \App\Support\Locale::other() === 'en' ? 'English' : 'Français' }}</a></li>
+                @endif
+                <li><a href="{{ route('logout') }}">@lang('Déconnexion')</a></li>
+            </ul>
         </nav>
 
         <main id="tg-main" class="tg-ad-main">

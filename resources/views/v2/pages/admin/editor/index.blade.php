@@ -29,6 +29,7 @@
     @if ($articles->isEmpty())
         <p class="tg-ad-empty">Aucun article.</p>
     @else
+        <div class="tg-ad-tablewrap">
         <table class="tg-ed-table">
             <caption class="tg-sr-only" style="position:absolute;left:-9999px">Articles</caption>
             <thead><tr><th scope="col">Titre</th><th scope="col">Numéro</th><th scope="col">Statut</th><th scope="col">Actions</th></tr></thead>
@@ -46,6 +47,7 @@
             @endforeach
             </tbody>
         </table>
+</div>
         {{ $articles->links() }}
     @endif
 @endsection

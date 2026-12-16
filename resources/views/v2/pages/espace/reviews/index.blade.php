@@ -24,6 +24,7 @@
                 <p class="tg-ad-empty">{{ $empty }}</p>
             @else
                 <div class="tg-sb-wrap">
+                    <div class="tg-ad-tablewrap">
                     <table class="tg-sb-table">
                         <caption class="tg-sr-only">{{ $title }}</caption>
                         <thead><tr><th scope="col">@lang('Référence')</th><th scope="col">@lang('Titre')</th><th scope="col">@lang('Échéance')</th><th scope="col">@lang('Statut')</th></tr></thead>
@@ -38,6 +39,7 @@
                         @endforeach
                         </tbody>
                     </table>
+</div>
                 </div>
             @endif
         </section>

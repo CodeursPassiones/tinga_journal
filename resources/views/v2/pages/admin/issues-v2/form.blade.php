@@ -70,6 +70,7 @@
                 @if ($articles->isEmpty())
                     <p class="tg-ad-empty">Aucun article rattaché. <a href="{{ route('admin.editor.create', ['issue_id' => $issue->id]) }}">Créer un article</a> ou en rattacher un ci-dessous.</p>
                 @else
+                    <div class="tg-ad-tablewrap">
                     <table class="tg-ed-table">
                         <thead><tr><th scope="col">Ordre</th><th scope="col">Article</th><th scope="col">Statut</th><th scope="col">Déplacer</th></tr></thead>
                         <tbody>
@@ -94,6 +95,7 @@
                         @endforeach
                         </tbody>
                     </table>
+</div>
                 @endif
                 <x-tg.field name="attach_article_id" label="Rattacher un article non publié (provenant d'un autre numéro)" as="select" :options="$candidateOptions" value="" />
             </section>
