@@ -331,11 +331,11 @@ class RefonteFondationsTest extends TestCase
         config(['tinga.design_v2' => true]);
         $html = $this->get('/')->assertOk()->getContent();
 
-        $this->assertStringContainsString(route('web.administration.about'), $html); // La revue (repli)
+        $this->assertStringContainsString(route('v2.about'), $html);                 // La revue (lot C, #49)
         $this->assertStringContainsString(route('web.volumes.list'), $html);         // Numéros (repli)
-        $this->assertStringContainsString(route('web.instructions.normes'), $html);  // Auteurs (repli)
+        $this->assertStringContainsString(route('v2.instructions'), $html);          // Auteurs (lot C, #49)
         $this->assertStringNotContainsString('>Événements<', $html);                 // masqué
-        $this->assertStringNotContainsString('Soumettre un article', $html);         // masqué
+        $this->assertStringContainsString('Soumettre un article', $html);            // lot C, #49
         $this->assertStringContainsString('>Connexion<', $html);
         $this->assertStringContainsString('>Accès<', $html);
         $this->assertStringContainsString('Espace éditorial', $html);

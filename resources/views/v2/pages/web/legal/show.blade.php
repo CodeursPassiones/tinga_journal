@@ -1,0 +1,18 @@
+@extends(tg_layout('base'))
+@section('title', $title.' | Tɩ́ɩ́ŋá')
+@section('description', $title.' de la revue Tɩ́ɩ́ŋá')
+@section('style')
+    <link rel="stylesheet" href="{{ asset('assets/css/v2/revue.css') }}">
+@endsection
+@section('banner')
+    @include('v2.partials.pagehead', [
+        'eyebrow' => 'Informations légales',
+        'heading' => $title,
+        'crumbs' => [['label' => 'Accueil', 'url' => route('home')], ['label' => $title]],
+    ])
+@endsection
+@section('web-content')
+    <div class="tg-rv">
+        <div class="tg-prose">{!! $html !!}</div>
+    </div>
+@endsection
