@@ -3,7 +3,7 @@
     $tgFiche = [
         __('Éditeur') => tinga_setting('journal.publisher'),
         'ISSN' => tinga_setting('journal.issn'),
-        'Langues' => tinga_setting('journal.languages'),
+        __('Langues') => ($tgLangues = tinga_setting('journal.languages')) ? __($tgLangues) : null,
         __('Préfixe DOI') => trim((string) config('tinga.doi_prefix')) !== '' ? config('tinga.doi_prefix') : null,
     ];
 @endphp

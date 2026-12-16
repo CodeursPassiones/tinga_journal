@@ -190,3 +190,11 @@ Route::group(['middleware' => 'auth'], function () {
 if (app()->environment('local', 'staging')) {
     Route::view('/_design/charte', 'v2.demo.charte')->name('design.charte');
 }
+
+/*
+ * URL sans route : passe par le groupe `web` (session, langue de l'interface) pour que la page 404
+ * soit rendue dans la langue du visiteur.
+ */
+Route::fallback(function () {
+    abort(404);
+});

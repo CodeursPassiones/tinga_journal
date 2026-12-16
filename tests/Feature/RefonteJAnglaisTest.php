@@ -381,4 +381,38 @@ class RefonteJAnglaisTest extends TestCase
         Mail::assertSent(NotificationMail::class, fn (NotificationMail $m) => $m->locale === 'fr'
             && str_contains($m->render(), 'Bonjour Kossi,') && str_contains($m->render(), 'Votre soumission TINGA-2026-0004'));
     }
+
+    public function test_page_404_en_anglais_avec_session_en(): void
+    {
+        $this->withSession([Locale::SESSION_KEY => 'en'])->get('/nimportequoi')
+            ->assertNotFound()
+            ->assertSee('<html lang="en"', false)
+            ->assertSee('Back to the home page')
+            ->assertDontSee('Retour à l\'accueil', false);
+    }
+
+    public function test_page_404_en_francais_par_defaut(): void
+    {
+        $this->get('/nimportequoi')
+            ->assertNotFound()
+            ->assertSee('Retour à l\'accueil', false)
+            ->assertDontSee('Back to the home page');
+    }
+
+    public function test_fiche_de_la_revue_et_titre_de_la_revue_en_anglais(): void
+    {
+        $this->withSession([Locale::SESSION_KEY => 'en'])->get('/')
+            ->assertOk()->assertSee('Languages')->assertSee('French, English, German');
+        $this->withSession([Locale::SESSION_KEY => 'en'])->get(route('v2.about'))
+            ->assertOk()->assertDontSee('À propos de');
+    }
+
+    public function test_message_de_succes_du_profil_dans_la_nouvelle_langue(): void
+    {
+        $u = $this->user('author');
+        $this->actingAs($u)->post(route('espace.profile.update'), [
+            'firstname' => 'Ama', 'lastname' => 'Test', 'locale' => 'en',
+        ])->assertRedirect();
+        $this->assertSame('Your profile is saved.', session('success'));
+    }
 }
