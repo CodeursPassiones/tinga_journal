@@ -65,6 +65,16 @@ class Article extends Model
         return $this->status === 'PUBLISHED' && $this->state === 'VALID';
     }
 
+    /**
+     * Matricule à afficher : celui de la soumission (TINGA-AAAA-NNNN) si l'article
+     * en provient, sinon le matricule historique. La colonne `matricule` reste
+     * l'identifiant interne (routes, fichiers, recherche).
+     */
+    public function getDisplayMatriculeAttribute(): string
+    {
+        return (string) ($this->submission_id ? ($this->submission?->matricule ?: $this->matricule) : $this->matricule);
+    }
+
     public function submission(): BelongsTo
     {
         return $this->belongsTo(Submission::class);

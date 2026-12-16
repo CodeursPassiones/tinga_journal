@@ -179,6 +179,31 @@ class RefonteDNumerosArticlesTest extends TestCase
             ->assertSee('<meta name="citation_pdf_url" content="'.route('web.files.download', File::first()->id).'">', false);
     }
 
+    public function test_matricule_affiche_celui_de_la_soumission_sinon_l_ancien(): void
+    {
+        foreach ([true, false] as $v2) {
+            $this->v2($v2);
+            $i = $this->issue();
+            $hist = $this->article($i);
+            $this->get(route('web.articles.show', $hist->id))->assertOk()->assertSee($hist->matricule);
+
+            $a = $this->article($i);
+            $v1 = $a->matricule;
+            $sub = \App\Models\Submission::create([
+                'user_id' => $a->user_id, 'stage' => 'published', 'language' => 'fr', 'article_type' => 'research',
+                'title' => 'T', 'abstract' => 'R', 'keywords' => 'a', 'discipline_id' => $this->disc->id,
+            ]);
+            $sub->forceFill(['matricule' => 'TINGA-2026-000'.($v2 ? 1 : 2)])->save();
+            $a->forceFill(['submission_id' => $sub->id])->save();
+
+            $a = $a->fresh();
+            $this->assertSame($v1, $a->matricule);
+            $this->assertSame($sub->matricule, $a->display_matricule);
+            $this->get(route('web.articles.show', $a->id))->assertOk()
+                ->assertSee($sub->matricule)->assertDontSee($v1.'<', false);
+        }
+    }
+
     public function test_export_bibtex_et_ris(): void
     {
         $this->v2();
