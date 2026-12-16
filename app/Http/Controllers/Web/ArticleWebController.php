@@ -18,13 +18,11 @@ class ArticleWebController extends Controller
             // Calculer le nombre d'articles pour chaque période
             $counts = [
                 'all' => Article::where('status', '=', 'PUBLISHED')->where('state', '=', 'VALID')->count(),
-                'today' => Article::whereDate('created_at', Carbon::today())->where('status', '=', 'PUBLISHED')->where('state', '=', 'VALID')->count(),
-                'this_week' => Article::whereBetween('created_at', [Carbon::now()->startOfWeek(), Carbon::now()->endOfWeek()])->where('status', '=', 'PUBLISHED')->where('state', '=', 'VALID')->count(),
-                'this_month' => Article::whereMonth('created_at', Carbon::now()->month)->where('status', '=', 'PUBLISHED')->where('state', '=', 'VALID')->count(),
-                'this_year' => Article::whereYear('created_at', Carbon::now()->year)->where('status', '=', 'PUBLISHED')->where('state', '=', 'VALID')->count(),
-                'last_year' => Article::whereYear('created_at', Carbon::now()->subYear()->year)->where('status', '=', 'PUBLISHED')->where('state', '=', 'VALID')->count(),
-                'last_10_years' => Article::whereYear('created_at', '>=', Carbon::now()->subYears(10)->year)->where('status', '=', 'PUBLISHED')->where('state', '=', 'VALID')->count(),
             ];
+            foreach (['today', 'this_week', 'this_month', 'this_year', 'last_year', 'last_10_years'] as $period) {
+                $counts[$period] = Article::where('status', '=', 'PUBLISHED')->where('state', '=', 'VALID')
+                    ->where(fn ($q) => $this->applyPeriod($q, $period))->count();
+            }
             // Récupération des filtres depuis la requête
             $filterDiscipline = $request->input('discipline');
             $search = $request->input('search');
@@ -49,28 +47,7 @@ class ArticleWebController extends Controller
             if (!empty($filterPeriods) && !in_array('', $filterPeriods)) {
                 $query->where(function ($q) use ($filterPeriods) {
                     foreach ($filterPeriods as $period) {
-                        switch ($period) {
-                            case 'today':
-                                $q->orWhereDate('created_at', Carbon::today());
-                                break;
-                            case 'this_week':
-                                $q->orWhereBetween('created_at', [Carbon::now()->startOfWeek(), Carbon::now()->endOfWeek()]);
-                                break;
-                            case 'this_month':
-                                $q->orWhereMonth('created_at', Carbon::now()->month);
-                                break;
-                            case 'this_year':
-                                $q->orWhereYear('created_at', Carbon::now()->year);
-                                break;
-                            case 'last_year':
-                                $q->orWhereYear('created_at', Carbon::now()->subYear()->year);
-                                break;
-                            case 'last_10_years':
-                                $q->orWhereYear('created_at', '>=', Carbon::now()->subYears(10)->year);
-                                break;
-                            default:
-                                break;
-                        }
+                        $q->orWhere(fn ($qq) => $this->applyPeriod($qq, $period));
                     }
                 });
             }
@@ -131,6 +108,38 @@ class ArticleWebController extends Controller
 
             return response()->view(tg_view('errors.500'), [], 500);
         }
+    }
+
+    /**
+     * Restreint la requête à une période. Design v2 : sur la date de publication
+     * (bornes de dates, portable PostgreSQL/SQLite). Design v1 : comportement historique (created_at).
+     */
+    private function applyPeriod($q, string $period): void
+    {
+        if (! Design::enabled()) {
+            match ($period) {
+                'today' => $q->whereDate('created_at', Carbon::today()),
+                'this_week' => $q->whereBetween('created_at', [Carbon::now()->startOfWeek(), Carbon::now()->endOfWeek()]),
+                'this_month' => $q->whereMonth('created_at', Carbon::now()->month),
+                'this_year' => $q->whereYear('created_at', Carbon::now()->year),
+                'last_year' => $q->whereYear('created_at', Carbon::now()->subYear()->year),
+                'last_10_years' => $q->whereYear('created_at', '>=', Carbon::now()->subYears(10)->year),
+                default => null,
+            };
+
+            return;
+        }
+
+        $now = Carbon::now();
+        match ($period) {
+            'today' => $q->whereBetween('publication_date', [$now->copy()->startOfDay(), $now->copy()->endOfDay()]),
+            'this_week' => $q->whereBetween('publication_date', [$now->copy()->startOfWeek(), $now->copy()->endOfWeek()]),
+            'this_month' => $q->whereBetween('publication_date', [$now->copy()->startOfMonth(), $now->copy()->endOfMonth()]),
+            'this_year' => $q->whereBetween('publication_date', [$now->copy()->startOfYear(), $now->copy()->endOfYear()]),
+            'last_year' => $q->whereBetween('publication_date', [$now->copy()->subYear()->startOfYear(), $now->copy()->subYear()->endOfYear()]),
+            'last_10_years' => $q->where('publication_date', '>=', $now->copy()->subYears(10)->startOfYear()),
+            default => $q->whereRaw('1 = 0'),
+        };
     }
 
     public function show($article_id)
