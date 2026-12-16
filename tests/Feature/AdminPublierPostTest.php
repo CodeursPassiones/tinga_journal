@@ -108,6 +108,31 @@ class AdminPublierPostTest extends TestCase
             ->assertSee('<form method="POST" action="'.route('admin.articles.hide', $this->article->id).'"', false);
     }
 
+    /** @dataProvider designs */
+    public function test_bouton_cacher_reserve_aux_admin_et_managers(bool $v2): void
+    {
+        config(['tinga.design_v2' => $v2]);
+        $this->article->update(['status' => 'PUBLISHED']);
+        $url = route('web.articles.show', $this->article->id);
+        $hide = route('admin.articles.hide', $this->article->id);
+
+        $auteur = User::create([
+            'firstname' => 'Kofi', 'lastname' => 'AUTEUR', 'email' => 'auteur2@example.test',
+            'username' => 'kofi2', 'password' => Str::random(40),
+        ]);
+        $auteur->assignRole('author');
+        $this->actingAs($auteur)->get($url)->assertOk()->assertDontSee($hide, false);
+
+        $this->actingAs($this->admin)->get($url)->assertOk()->assertSee($hide, false);
+
+        $manager = User::create([
+            'firstname' => 'Yao', 'lastname' => 'MANAGER', 'email' => 'manager@example.test',
+            'username' => 'yao', 'password' => Str::random(40),
+        ]);
+        $manager->assignRole('manager');
+        $this->actingAs($manager)->get($url)->assertOk()->assertSee($hide, false);
+    }
+
     public static function designs(): array
     {
         return ['v1' => [false], 'v2' => [true]];

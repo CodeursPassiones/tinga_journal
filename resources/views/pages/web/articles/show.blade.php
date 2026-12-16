@@ -103,7 +103,7 @@
                             <ul class="sj-downloadprint">
 
 
-                                @auth
+                                @hasanyrole("admin|manager")
 
                                     @switch($article->status)
                                         @case('PUBLISHED')
@@ -119,7 +119,7 @@
                                             {{-- <li><a href="#" class="sj-action-link"><i
                                                         class="fa fa-ban"></i><span>Archiver</span></a></li> --}}
                                     @endswitch
-                                @endauth
+                                @endhasanyrole
 
                                 {{-- <li><a href="#" class="sj-action-link"><i
                                             class="fa fa-download"></i><span>Télécharger</span></a></li> --}}

@@ -96,7 +96,7 @@
             @endif
             <span>{{ __('Article de recherche') }}{{ $article->received_at ? ' · ' . __('Reçu le :date', ['date' => $tgFmt($article->received_at)]) : '' }}{{ $article->accepted_at ? ' · ' . __('Accepté le :date', ['date' => $tgFmt($article->accepted_at)]) : '' }}</span>
             <span>{{ __('Publié le :date', ['date' => $tgDate->isoFormat('D MMMM YYYY')]) }}</span>
-            @auth
+            @hasanyrole("admin|manager")
                 @if ($article->status === 'PUBLISHED')
                     <form method="POST" action="{{ route('admin.articles.hide', $article->id) }}" style="display:inline"
                         onsubmit="return confirm('{{ __('Dépublier cet article ?') }}')">
@@ -104,7 +104,7 @@
                         <button type="submit" class="tg-hidebtn">@lang('Cacher')</button>
                     </form>
                 @endif
-            @endauth
+            @endhasanyrole
         </div>
 
         @if (\App\Support\Locale::isEnglish())
