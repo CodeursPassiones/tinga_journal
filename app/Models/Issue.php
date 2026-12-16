@@ -26,6 +26,7 @@ class Issue extends Model
         'doi',
         'status',
         'published_label',
+        'display_number',
     ];
 
     public const TYPE_PERIODICAL = 'periodical';
