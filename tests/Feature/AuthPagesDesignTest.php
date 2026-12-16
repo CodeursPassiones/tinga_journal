@@ -42,7 +42,6 @@ class AuthPagesDesignTest extends TestCase
             ->assertSee('name="_token"', false)
             ->assertSee('app-js/crud/post.js', false)
             ->assertSee('noindex', false)
-            ->assertDontSee('Créer un compte')
             ->assertDontSee('sj-formlogin', false);
     }
 

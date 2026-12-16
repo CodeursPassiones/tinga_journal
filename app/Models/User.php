@@ -2,7 +2,8 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Notifications\VerifyEmailAddress;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
 use App\Traits\InsensitiveLike;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -11,7 +12,7 @@ use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 use Spatie\Permission\Traits\HasRoles;
 
-class User extends Authenticatable
+class User extends Authenticatable implements MustVerifyEmail
 {
     use HasApiTokens;
     use HasFactory;
@@ -97,6 +98,41 @@ class User extends Authenticatable
     public function reviewAssignments(): HasMany
     {
         return $this->hasMany(ReviewAssignment::class, 'reviewer_id');
+    }
+
+    public const STATUS_ACTIVE = 'active';
+    public const STATUS_INVITED = 'invited';
+    public const STATUS_PENDING = 'pending';     // inscrit, adresse e-mail pas encore vérifiée
+    public const STATUS_SUSPENDED = 'suspended';
+
+    public const STATUSES = [
+        self::STATUS_ACTIVE => 'Actif',
+        self::STATUS_INVITED => 'Invité',
+        self::STATUS_PENDING => 'En attente de vérification',
+        self::STATUS_SUSPENDED => 'Suspendu',
+    ];
+
+    public const ROLE_LABELS = [
+        'admin' => 'Rédaction en chef',
+        'manager' => 'Gestion',
+        'reviewer' => 'Évaluateur',
+        'author' => 'Auteur',
+    ];
+
+    public function statusLabel(): string
+    {
+        return self::STATUSES[$this->status] ?? (string) $this->status;
+    }
+
+    public function isSuspended(): bool
+    {
+        return $this->status === self::STATUS_SUSPENDED;
+    }
+
+    /** E-mail de vérification d'adresse en français (lien signé). */
+    public function sendEmailVerificationNotification(): void
+    {
+        $this->notify(new VerifyEmailAddress());
     }
 
     public function fullName(): string

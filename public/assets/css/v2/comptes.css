@@ -1,0 +1,26 @@
+/* Refonte E (#51) : inscription, invitation, profil, utilisateurs et rôles. */
+.tg-v2 .tg-cp { max-width: 760px; margin: 0 auto; padding: 8px 0 40px; }
+.tg-v2 .tg-cp-box { background: var(--tg-blanc); border: 1px solid var(--tg-bordure); padding: 26px; }
+.tg-v2 .tg-cp-box + .tg-cp-box { margin-top: 24px; }
+.tg-v2 .tg-cp-box h2 { font-size: 20px; margin: 0 0 14px; }
+.tg-v2 .tg-cp-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; }
+.tg-v2 .tg-cp-ok { background: #eef6ea; border: 1px solid var(--tg-olive); padding: 12px 16px; margin-bottom: 20px; }
+.tg-v2 .tg-cp-trap { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.tg-v2 .tg-cp-note { color: var(--tg-gris); font-size: 14px; margin: 6px 0 0; }
+.tg-v2 .tg-cp-readonly { background: var(--tg-badge-bg); }
+.tg-v2 .tg-cp-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 18px; }
+
+/* Administration : filtres, fiche, rôles */
+.tg-v2 .tg-cp-filters { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; margin: 0 0 18px; }
+.tg-v2 .tg-cp-filters .tg-field { margin: 0; min-width: 160px; }
+.tg-v2 .tg-cp-roles { list-style: none; margin: 0; padding: 0; display: flex; gap: 6px; flex-wrap: wrap; }
+.tg-v2 .tg-cp-role { display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 9px; border-radius: 3px; background: var(--tg-badge-bg); color: var(--tg-contour); }
+.tg-v2 .tg-cp-st-active { color: #2d5a1b; }
+.tg-v2 .tg-cp-st-invited, .tg-v2 .tg-cp-st-pending { color: #8a6d3b; }
+.tg-v2 .tg-cp-st-suspended { color: #a02a1f; }
+.tg-v2 .tg-cp-card { max-width: 820px; background: var(--tg-blanc); border: 1px solid var(--tg-bordure); padding: 22px; margin-bottom: 22px; }
+.tg-v2 .tg-cp-card h2 { font-size: 19px; margin: 0 0 12px; }
+.tg-v2 .tg-cp-checks { border: 0; padding: 0; margin: 0 0 12px; }
+.tg-v2 .tg-cp-checks legend { font-weight: 600; margin-bottom: 8px; }
+.tg-v2 .tg-cp-checks .tg-check { margin-bottom: 6px; }
+@media (max-width: 640px) { .tg-v2 .tg-cp-row { grid-template-columns: 1fr; } }

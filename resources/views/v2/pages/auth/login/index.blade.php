@@ -21,4 +21,7 @@
 
 @section('auth-links')
     <a href="{{ route('forgot-password') }}">Mot de passe oublié ?</a>
+    @if (Route::has('v2.register'))
+        <a href="{{ route('v2.register') }}">Créer un compte</a>
+    @endif
 @endsection
