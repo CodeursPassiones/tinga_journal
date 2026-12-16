@@ -17,7 +17,11 @@
                 <div class="tg-check">
                     <input type="checkbox" id="decl-{{ $key }}" name="{{ $key }}" value="1" @checked(! empty($d[$key]))
                         @error($key) aria-invalid="true" aria-describedby="decl-{{ $key }}-error" @enderror>
-                    <label for="decl-{{ $key }}">{{ $label }} *</label>
+                    @if ($key === 'terms' && Route::has('v2.legal.terms') && Route::has('v2.legal.privacy'))
+                        <label for="decl-{{ $key }}">J'accepte les <a href="{{ route('v2.legal.terms') }}" target="_blank" rel="noopener">conditions d'utilisation</a> et la <a href="{{ route('v2.legal.privacy') }}" target="_blank" rel="noopener">politique de confidentialité</a>. *</label>
+                    @else
+                        <label for="decl-{{ $key }}">{{ $label }} *</label>
+                    @endif
                     @error($key)<p class="tg-error" id="decl-{{ $key }}-error" role="alert">{{ $message }}</p>@enderror
                 </div>
             @endforeach
