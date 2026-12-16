@@ -49,7 +49,7 @@
     <meta name="citation_language" content="fr">
     <meta name="citation_abstract_html_url" content="{{ route('web.articles.show', $article->id) }}">
     @if ($pdf)
-        <meta name="citation_pdf_url" content="{{ asset($pdf->path) }}">
+        <meta name="citation_pdf_url" content="{{ route('web.files.download', $pdf->id) }}">
     @endif
     @if ($article->doi)
         <meta name="citation_doi" content="{{ $article->doi }}">
@@ -153,8 +153,6 @@
                                                             Nom :
                                                             {{ $author->user->firstname . ' ' . $author->user->lastname }}
                                                         </p>
-                                                        <p class="text-muted lnr lnr-envelope"> Email :
-                                                            {{ $author->user->email }}</p>
                                                     @endforeach
                                                 </div>
                                                 <div class="col-md-4 col-sm-12 ml-auto">

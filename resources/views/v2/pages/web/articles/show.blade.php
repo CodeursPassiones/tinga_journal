@@ -4,11 +4,15 @@
 @section('keywords', $article->keywords ?: 'tinga, revue tinga, "la Revue Langues, Littératures, Arts et Culture", LaLD, "CAMES" ')
 @section('og_type', 'article')
 @section('og_image', $article->image_path ? asset($article->image_path) : asset('assets/images/logo.png'))
+@section('style')
+    <link rel="stylesheet" href="{{ asset('assets/css/v2/issues.css') }}">
+@endsection
 @push('head')
     @php
         $authors = $article->articleUsers->map(fn ($a) => trim($a->user->lastname . ', ' . $a->user->firstname))->filter()->values();
         $pubDate = $article->publication_date;
         $pdf = $article->files->first(fn ($f) => str_ends_with(strtolower($f->path ?? ''), '.pdf'));
+        $tgLang = $article->language ?: 'fr';
         $abstractText = trim(preg_replace('/\s+/', ' ', html_entity_decode(strip_tags($article->abstract ?? ''))));
         $ld = [
             '@context' => 'https://schema.org',
@@ -16,7 +20,7 @@
             'headline' => $article->title,
             'name' => $article->title,
             'url' => route('web.articles.show', $article->id),
-            'inLanguage' => 'fr',
+            'inLanguage' => $tgLang,
             'abstract' => $abstractText ?: null,
             'keywords' => $article->keywords ?: null,
             'datePublished' => $pubDate?->toIso8601String(),
@@ -46,10 +50,10 @@
     <meta name="citation_journal_title" content="Tɩ́ɩ́ŋá">
     <meta name="citation_volume" content="{{ $article->issue->volume->title }}">
     <meta name="citation_issue" content="{{ $article->issue->title }}">
-    <meta name="citation_language" content="fr">
+    <meta name="citation_language" content="{{ $tgLang }}">
     <meta name="citation_abstract_html_url" content="{{ route('web.articles.show', $article->id) }}">
     @if ($pdf)
-        <meta name="citation_pdf_url" content="{{ asset($pdf->path) }}">
+        <meta name="citation_pdf_url" content="{{ route('web.files.download', $pdf->id) }}">
     @endif
     @if ($article->doi)
         <meta name="citation_doi" content="{{ $article->doi }}">
@@ -77,14 +81,21 @@
         $tgMainFile = $tgFiles->first(fn ($f) => str_ends_with(strtolower($f->path ?? ''), '.pdf')) ?? $tgFiles->first();
         $tgKeywords = collect(preg_split('/\s*[,;]\s*/u', (string) $article->keywords))->filter()->values();
         $tgDate = \Carbon\Carbon::parse($article->publication_date)->locale('fr');
+        $tgAuthors = \App\Support\ArticleCitation::authors($article);
+        $tgCite = filled($article->citation) ? null : \App\Support\ArticleCitation::apa($article);
+        $tgIssue = $article->issue;
+        $tgIssuePublic = $tgIssue->status === \App\Models\Issue::STATUS_PUBLISHED;
+        $tgLangLabel = config('tinga.article_languages.' . ($article->language ?: 'fr'), 'Français');
+        $tgFmt = fn ($d) => \Carbon\Carbon::parse($d)->locale('fr')->isoFormat('D MMM YYYY');
+        $tgPublic = $article->isPublished();
     @endphp
     <article class="tg-article">
         <div class="tg-article-meta">
             @if ($article->discipline)
                 <x-tg.badge>{{ $article->discipline->name }}</x-tg.badge>
             @endif
-            <span>Publié le {{ $tgDate->isoFormat('D MMMM YYYY') }} à {{ $tgDate->isoFormat('HH:mm') }}</span>
-            <span>Matricule : {{ $article->matricule }}</span>
+            <span>Article de recherche{{ $article->received_at ? ' · Reçu le ' . $tgFmt($article->received_at) : '' }}{{ $article->accepted_at ? ' · Accepté le ' . $tgFmt($article->accepted_at) : '' }}</span>
+            <span>Publié le {{ $tgDate->isoFormat('D MMMM YYYY') }}</span>
             @auth
                 @if ($article->status === 'PUBLISHED')
                     <a class="tg-hidebtn" href="{{ route('admin.articles.hide', $article->id) }}">Cacher</a>
@@ -92,12 +103,20 @@
             @endauth
         </div>
 
-        @if ($article->articleUsers->isNotEmpty())
+        <h1>{{ $article->title }}</h1>
+        @if ($article->title_en)
+            <p class="tg-title-en" lang="en">{{ $article->title_en }}</p>
+        @endif
+
+        @if ($tgAuthors->isNotEmpty())
             <div class="tg-authors">
-                @foreach ($article->articleUsers as $author)
+                @foreach ($tgAuthors as $author)
                     <div class="tg-author">
-                        <strong>{{ $author->user->firstname . ' ' . $author->user->lastname }}</strong>
-                        {{ $author->user->email }}
+                        <strong>{{ $author['full'] }}</strong>
+                        @if ($author['affiliation']){{ $author['affiliation'] }}@endif
+                        @if ($author['orcid'])
+                            <span class="tg-author-orcid">ORCID <a href="https://orcid.org/{{ $author['orcid'] }}" target="_blank" rel="noopener">{{ $author['orcid'] }}</a></span>
+                        @endif
                     </div>
                 @endforeach
             </div>
@@ -113,7 +132,7 @@
                 @if ($article->en_abstract)
                     <div class="tg-block tg-block-en">
                         <h2>Abstract</h2>
-                        <div class="tg-rich">{!! $article->en_abstract !!}</div>
+                        <div class="tg-rich" lang="en">{!! $article->en_abstract !!}</div>
                     </div>
                 @endif
 
@@ -128,12 +147,17 @@
                     </div>
                 @endif
 
-                @if ($article->citation)
-                    <div class="tg-cite">
-                        <h2>Comment citer l'article</h2>
-                        <div class="tg-rich">{!! $article->citation !!}</div>
+                <div class="tg-cite">
+                    <div class="tg-cite-bar">
+                        <h2>Comment citer cet article</h2>
+                        <button type="button" id="tg-copy-cite" hidden>Copier</button>
                     </div>
-                @endif
+                    @if ($tgCite)
+                        <p class="tg-cite-text" id="tg-cite-text">{!! $tgCite['html'] !!}</p>
+                    @else
+                        <div class="tg-rich tg-cite-text" id="tg-cite-text">{!! $article->citation !!}</div>
+                    @endif
+                </div>
 
                 @if ($article->references)
                     <div class="tg-block">
@@ -155,22 +179,44 @@
 
             <aside>
                 <div class="tg-box">
-                    <img src="{{ asset($article->image_path) }}" alt="Image de l'article" class="tg-box-img">
                     @if ($tgMainFile)
-                        <a class="tg-btn tg-btn-primary" href="{{ route('web.files.download', $tgMainFile->id) }}">Télécharger le fichier</a>
+                        <a class="tg-btn tg-btn-primary" href="{{ route('web.files.download', $tgMainFile->id) }}">Télécharger le PDF</a>
+                    @endif
+                    @if ($article->doi)
+                        <h2>Identifiant DOI</h2>
+                        <p style="margin:0 0 4px"><a href="https://doi.org/{{ $article->doi }}" target="_blank" rel="noopener" style="word-break:break-all;font-weight:600">https://doi.org/{{ $article->doi }}</a></p>
                     @endif
                     <dl>
-                        <dt>Volume</dt>
-                        <dd>{{ $article->issue->volume->title }} ({{ $article->issue->volume->year }})</dd>
-                        <dt>Numéro</dt>
-                        <dd>{{ $article->issue->title }}
-                            ({{ \Carbon\Carbon::parse($article->issue->publication_date)->locale('fr')->isoFormat('D MMMM YYYY') }})</dd>
-                        @if ($article->doi)
-                            <dt>DOI</dt>
-                            <dd><a href="https://doi.org/{{ $article->doi }}" target="_blank" rel="noopener">{{ $article->doi }}</a></dd>
+                        <dt>Publié dans</dt>
+                        <dd>
+                            @if ($tgIssuePublic)
+                                <a href="{{ route('v2.issues.show', $tgIssue->id) }}">{{ \App\Support\IssueLabel::long($tgIssue) }} ({{ \App\Support\IssueLabel::parution($tgIssue) }})</a>
+                            @else
+                                {{ $tgIssue->volume->title }} · {{ $tgIssue->title }}
+                            @endif
+                        </dd>
+                        @if ($article->pages)
+                            <dt>Pages</dt>
+                            <dd>{{ $article->pages }}</dd>
                         @endif
+                        <dt>Langue</dt>
+                        <dd>{{ $tgLangLabel }}@if ($article->en_abstract) (rés. EN)@endif</dd>
+                        <dt>Matricule</dt>
+                        <dd>{{ $article->matricule }}</dd>
+                        <dt>Lien permanent</dt>
+                        <dd class="tg-permalink"><a href="{{ route('web.articles.show', $article->id) }}">{{ route('web.articles.show', $article->id) }}</a></dd>
                     </dl>
                 </div>
+
+                @if ($tgPublic)
+                    <div class="tg-box">
+                        <h2>Exporter la référence</h2>
+                        <div class="tg-exports">
+                            <a href="{{ route('v2.articles.bibtex', $article->id) }}" download>BibTeX</a>
+                            <a href="{{ route('v2.articles.ris', $article->id) }}" download>RIS</a>
+                        </div>
+                    </div>
+                @endif
 
                 @if ($tgFiles->isNotEmpty())
                     <div class="tg-box">
@@ -207,3 +253,23 @@
         </div>
     </article>
 @endsection
+@push('js')
+    <script>
+        (function () {
+            var b = document.getElementById('tg-copy-cite'), t = document.getElementById('tg-cite-text');
+            if (!b || !t) { return; }
+            b.hidden = false;
+            b.addEventListener('click', function () {
+                var txt = t.textContent.trim();
+                var done = function () { b.textContent = 'Copié'; setTimeout(function () { b.textContent = 'Copier'; }, 2000); };
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(txt).then(done);
+                } else {
+                    var r = document.createRange(); r.selectNodeContents(t);
+                    var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+                    try { document.execCommand('copy'); done(); } catch (e) {}
+                }
+            });
+        })();
+    </script>
+@endpush

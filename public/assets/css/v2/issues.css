@@ -1,0 +1,69 @@
+/* Refonte D (#50) : publications, page d'un numéro, page article enrichie. Tout sous .tg-v2. */
+.tg-v2 .tg-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.tg-v2 .tg-select { width: 100%; background: var(--tg-blanc); border: 1px solid var(--tg-bordure); border-radius: var(--tg-radius); padding: 10px 12px; font: inherit; font-size: 14px; color: #333; }
+.tg-v2 .tg-sort-form { display: flex; gap: 8px; align-items: center; }
+.tg-v2 .tg-sort-form .tg-select { width: auto; padding: 8px 12px; font-size: 13.5px; }
+.tg-v2 .tg-sort-form button { border: 1px solid var(--tg-olive); background: var(--tg-olive); color: #fff; border-radius: var(--tg-radius); padding: 8px 14px; font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; }
+.tg-v2.tg-js .tg-sort-form button { display: none; }
+.tg-v2 .tg-facet-actions { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+
+.tg-v2 .tg-issue-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.tg-v2 .tg-issue-card { display: flex; height: 100%; background: var(--tg-blanc); border: 1px solid var(--tg-bordure); border-radius: var(--tg-radius); overflow: hidden; color: inherit; text-decoration: none; }
+.tg-v2 .tg-issue-card:hover { border-color: #8a8a8a; }
+.tg-v2 .tg-issue-card .tg-icover { flex: none; width: 96px; border: 0; border-right: 1px solid var(--tg-bordure); }
+.tg-v2 .tg-issue-body { padding: 18px 20px; flex: 1; min-width: 0; }
+.tg-v2 .tg-issue-code { font-family: var(--tg-serif); font-weight: 700; font-size: 13px; color: var(--tg-olive); margin: 8px 0 3px; }
+.tg-v2 .tg-issue-card h2, .tg-v2 .tg-issue-card h3 { font-family: var(--tg-serif); font-weight: 400; font-size: 18px; color: var(--tg-nuit); margin: 0 0 7px; line-height: 1.3; overflow-wrap: anywhere; }
+.tg-v2 .tg-issue-meta { font-size: 12.5px; color: var(--tg-gris-clair); margin: 0; }
+.tg-v2 .tg-type-badge { display: inline-flex; align-items: center; gap: 6px; background: #f3f3f1; color: var(--tg-olive); border: 1px solid var(--tg-bordure); font-weight: 600; font-size: 11.5px; padding: 4px 10px; border-radius: var(--tg-radius); }
+.tg-v2 .tg-type-badge::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--tg-olive); }
+
+/* Couverture : image ou visuel par défaut */
+.tg-v2 .tg-icover { position: relative; display: block; aspect-ratio: 3 / 4; border: 1px solid #cfcfcf; background: var(--tg-blanc); overflow: hidden; }
+.tg-v2 .tg-icover img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.tg-v2 .tg-icover-default { position: absolute; inset: 0; display: flex; flex-direction: column; padding: 8% 8% 0; font-family: var(--tg-serif); color: var(--tg-nuit); line-height: 1; }
+.tg-v2 .tg-icover-default strong { font-weight: 400; font-size: clamp(14px, 12cqw, 24px); }
+.tg-v2 .tg-icover-default small { font-family: var(--tg-sans); font-size: 9px; letter-spacing: .5px; text-transform: uppercase; color: var(--tg-gris); margin-top: 5px; }
+.tg-v2 .tg-icover-default i { flex: 1; margin: 10% -8% 0; background: var(--tg-olive); }
+
+/* Page d'un numéro */
+.tg-v2 .tg-ihero { border-bottom: 1px solid var(--tg-bordure); }
+.tg-v2 .tg-ihero-in { max-width: var(--tg-max); margin: 0 auto; padding: clamp(32px, 4vw, 52px) var(--tg-pad); display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 40px; align-items: center; }
+.tg-v2 .tg-ihero h1 { font-weight: 400; font-size: clamp(24px, 3vw, 36px); line-height: 1.2; margin: 14px 0 12px; overflow-wrap: anywhere; }
+.tg-v2 .tg-ihero p { font-size: 15px; color: var(--tg-gris); max-width: 640px; margin: 0 0 22px; line-height: 1.65; }
+.tg-v2 .tg-ihero-actions { display: flex; gap: 14px 20px; flex-wrap: wrap; align-items: center; font-size: 13px; color: var(--tg-gris-clair); }
+.tg-v2 .tg-toc h2.tg-toc-group { font-family: var(--tg-sans); font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: var(--tg-olive); font-weight: 700; margin: 22px 0 8px; }
+.tg-v2 .tg-toc ol { list-style: none; margin: 0; padding: 0; }
+.tg-v2 .tg-toc li { display: flex; gap: 16px; padding: 16px 4px; border-bottom: 1px solid var(--tg-bordure); align-items: flex-start; }
+.tg-v2 .tg-toc-n { flex: none; font-family: var(--tg-serif); color: var(--tg-olive); font-weight: 700; font-size: 16px; min-width: 28px; }
+.tg-v2 .tg-toc-main { flex: 1; min-width: 0; }
+.tg-v2 .tg-toc-main h3 { font-family: var(--tg-serif); font-weight: 400; font-size: 17px; margin: 0 0 4px; line-height: 1.35; }
+.tg-v2 .tg-toc-main h3 a { color: var(--tg-nuit); text-decoration: none; }
+.tg-v2 .tg-toc-main h3 a:hover { color: var(--tg-olive); text-decoration: underline; }
+.tg-v2 .tg-toc-main p { font-size: 13px; color: var(--tg-gris); margin: 0; }
+.tg-v2 .tg-toc-pdf { flex: none; font-size: 13px; font-weight: 600; }
+
+/* Page article enrichie */
+.tg-v2 .tg-author-orcid { display: block; font-size: 12.5px; }
+.tg-v2 .tg-title-en { font-family: var(--tg-serif); font-style: italic; font-size: 19px; color: var(--tg-gris); margin: 0 0 22px; }
+.tg-v2 .tg-cite-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; background: var(--tg-nuit); color: #fff; padding: 14px 20px; }
+.tg-v2 .tg-cite-bar h2 { margin: 0; padding: 0; background: none; font-size: 17px; }
+.tg-v2 .tg-cite-bar button { background: none; border: 1px solid var(--tg-or); color: var(--tg-lumiere); font: inherit; font-size: 12.5px; font-weight: 600; padding: 4px 12px; cursor: pointer; border-radius: var(--tg-radius); }
+.tg-v2 .tg-cite-text { padding: 18px 20px; margin: 0; font-family: var(--tg-serif); font-size: 14.5px; line-height: 1.7; overflow-wrap: anywhere; }
+.tg-v2 .tg-exports { display: flex; gap: 8px; flex-wrap: wrap; }
+.tg-v2 .tg-exports a { border: 1px solid var(--tg-bordure); border-radius: var(--tg-radius); padding: 7px 12px; color: #333; font-size: 13px; text-decoration: none; }
+.tg-v2 .tg-exports a:hover { border-color: var(--tg-olive); color: var(--tg-olive); }
+.tg-v2 .tg-permalink { word-break: break-all; font-size: 12.5px; }
+
+/* Accueil : numéro en cours */
+.tg-v2 .tg-current-issue { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 22px; margin-bottom: 30px; align-items: start; }
+
+@media (max-width: 960px) {
+  .tg-v2 .tg-ihero-in { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .tg-v2 .tg-ihero .tg-icover { max-width: 180px; }
+}
+@media (max-width: 640px) {
+  .tg-v2 .tg-issue-grid { grid-template-columns: minmax(0, 1fr); }
+  .tg-v2 .tg-current-issue { grid-template-columns: minmax(0, 1fr); }
+  .tg-v2 .tg-current-issue .tg-icover { max-width: 140px; }
+}
