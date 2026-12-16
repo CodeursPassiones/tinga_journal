@@ -339,7 +339,7 @@ class RefonteFondationsTest extends TestCase
         $this->assertStringContainsString('>Connexion<', $html);
         $this->assertStringContainsString('>Accès<', $html);
         $this->assertStringContainsString('Espace éditorial', $html);
-        $this->assertStringNotContainsString('Flux RSS', $html);
+        $this->assertStringContainsString('Flux RSS', $html);                        // lot A (#47) : v2.news.rss existe
     }
 
     public function test_en_tete_et_pied_utilisent_les_nouvelles_routes_quand_elles_existent(): void
