@@ -48,7 +48,7 @@ class NotificationController extends Controller
         $item->markAsRead();
         $url = $item->data['url'] ?? null;
         // Chemin relatif du site uniquement (jamais de redirection vers un autre domaine).
-        $safe = is_string($url) && str_starts_with($url, '/') && ! str_starts_with($url, '//');
+        $safe = is_string($url) && str_starts_with($url, '/') && ! str_starts_with($url, '//') && ! str_contains($url, '\\');
 
         return redirect($safe ? $url : route('espace.notifications.index'));
     }

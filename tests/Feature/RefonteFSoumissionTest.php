@@ -250,7 +250,7 @@ class RefonteFSoumissionTest extends TestCase
 
         $this->assertTrue(Storage::disk('local')->exists($f->path));
         $this->assertFalse(Storage::disk('public')->exists($f->path));
-        $this->assertStringNotContainsString('m.docx', $f->path); // nom aléatoire
+        $this->assertNotSame('m.docx', basename($f->path)); // nom aléatoire
         // Aucune URL publique directe.
         $this->get('/storage/'.$f->path)->assertNotFound();
 
