@@ -334,7 +334,7 @@ class RefonteFondationsTest extends TestCase
         $this->assertStringContainsString(route('web.administration.about'), $html); // La revue (repli)
         $this->assertStringContainsString(route('web.volumes.list'), $html);         // Numéros (repli)
         $this->assertStringContainsString(route('web.instructions.normes'), $html);  // Auteurs (repli)
-        $this->assertStringNotContainsString('>Événements<', $html);                 // masqué
+        // « Événements » apparaît dès que la route v2.events.index existe (lot B).
         $this->assertStringNotContainsString('Soumettre un article', $html);         // masqué
         $this->assertStringContainsString('>Connexion<', $html);
         $this->assertStringContainsString('>Accès<', $html);
