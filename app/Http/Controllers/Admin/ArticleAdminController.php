@@ -170,7 +170,7 @@ class ArticleAdminController extends Controller
             $this->checkAndUpdateArticleValidity($article);
 
             // Redirection avec message de succès
-            return response()->json(['message' => 'Article créé avec succès.', 'ok' => true]);
+            return response()->json(['message' => 'Métadonnées de l\'article mises à jour avec succès.', 'ok' => true]);
         } catch (ValidationException $e) {
             // Gestion des erreurs de validation
             // return response()->json(['ok' => false, 'errors' => $e->errors(), 'message' => 'Données invalides. Veuillez vérifier votre saisie.']);
@@ -256,7 +256,7 @@ class ArticleAdminController extends Controller
             $this->checkAndUpdateArticleValidity($article);
 
             return response()->json([
-                'message' => 'Fichiers mis à jour avec succès',
+                'message' => 'Fichiers mis à jour avec succès.',
                 'ok' => true,
             ], 200);
         } catch (\Throwable $th) {

@@ -36,7 +36,7 @@
                                          @if ($userRole->id == $role->id)
                                          checked
                                          @endif @endforeach>
-                                     <label for="sj-{{ $role->id . $user->id }}">{{ $role->name }}</label>
+                                     <label for="sj-{{ $role->id . $user->id }}">{{ __(\App\Models\User::ROLE_LABELS[$role->name] ?? $role->name) }}</label>
                                  </span>
                              @endforeach
                          </div>

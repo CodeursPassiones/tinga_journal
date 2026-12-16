@@ -453,7 +453,7 @@ class RefonteEComptesTest extends TestCase
             ->assertJson(['ok' => false])->assertJsonFragment(['message' => 'Votre compte est suspendu. Contactez la rédaction pour le réactiver.']);
         $this->assertGuest();
         // Mauvais mot de passe : message générique, rien n'est révélé.
-        $this->postJson('/login', ['email' => 's@e.test', 'password' => 'x'.$pass])->assertJsonFragment(['message' => 'Email ou password invalide.']);
+        $this->postJson('/login', ['email' => 's@e.test', 'password' => 'x'.$pass])->assertJsonFragment(['message' => 'Adresse e-mail ou mot de passe invalide.']);
 
         // Session déjà ouverte : coupée à la requête suivante.
         $this->actingAs($u->fresh())->get(route('espace.dashboard'))->assertRedirect(route('login'));

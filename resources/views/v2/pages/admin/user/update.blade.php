@@ -25,7 +25,7 @@
                         <label for="sj-{{ $role->id . $user->id }}">
                             <input id="sj-{{ $role->id . $user->id }}" type="radio" name="role" value="{{ $role->name }}"
                                 {{ $user->roles->contains('id', $role->id) ? 'checked' : '' }}>
-                            {{ $role->name }}
+                            {{ __(\App\Models\User::ROLE_LABELS[$role->name] ?? $role->name) }}
                         </label>
                     @endforeach
                 </fieldset>

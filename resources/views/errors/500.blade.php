@@ -34,7 +34,7 @@
                             <h3>Server error :(</h3>
                         </div>
                         <div class="sj-description">
-                            <p>Un problème est survenue. Veuillez contacter le support pour plus d'assistance.</p>
+                            <p>Un problème est survenu. Veuillez contacter le support pour plus d'assistance.</p>
                         </div>
                         <span class="sj-gobackhome">Go back to <a href="{{ route('home') }}">Hompage</a></span>
                     </div>
