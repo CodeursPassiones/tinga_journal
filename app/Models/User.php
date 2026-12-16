@@ -140,6 +140,11 @@ class User extends Authenticatable implements MustVerifyEmail, HasLocalePreferen
     }
 
     /** E-mail de vérification d'adresse en français (lien signé). */
+    public function sendPasswordResetNotification($token): void
+    {
+        $this->notify(new \App\Notifications\ResetPasswordNotification($token));
+    }
+
     public function sendEmailVerificationNotification(): void
     {
         $this->notify(new VerifyEmailAddress());
