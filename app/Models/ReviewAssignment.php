@@ -34,11 +34,13 @@ class ReviewAssignment extends Model
         'submission_id',
         'reviewer_id',
         'status',
+        'round',
         'due_at',
         'reminded_at',
     ];
 
     protected $casts = [
+        'round' => 'integer',
         'due_at' => 'date',
         'reminded_at' => 'datetime',
     ];
@@ -56,6 +58,15 @@ class ReviewAssignment extends Model
     public function review(): HasOne
     {
         return $this->hasOne(Review::class, 'assignment_id');
+    }
+
+    /** Rapport rendu du même évaluateur à un tour précédent (visible de lui seul). */
+    public function previousReview(): ?Review
+    {
+        return Review::whereNotNull('submitted_at')
+            ->whereHas('assignment', fn ($q) => $q->where('submission_id', $this->submission_id)
+                ->where('reviewer_id', $this->reviewer_id)->where('round', '<', $this->round))
+            ->latest('submitted_at')->first();
     }
 
     /** Invitations sans réponse définitive ou rapports attendus. */

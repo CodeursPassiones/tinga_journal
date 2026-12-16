@@ -291,8 +291,8 @@ class SubmissionWorkflowController extends Controller
         if (($userId && $userId === $submission->user_id) || $emails->contains($email)) {
             return 'L\'auteur ou un co-auteur ne peut pas évaluer sa propre soumission.';
         }
-        if ($userId && $submission->assignments()->where('reviewer_id', $userId)->exists()) {
-            return 'Cet évaluateur est déjà assigné à ce dossier.';
+        if ($userId && $submission->assignments()->where('reviewer_id', $userId)->where('round', $submission->currentRound())->exists()) {
+            return 'Cet évaluateur est déjà assigné à ce dossier pour ce tour d\'évaluation.';
         }
 
         return null;
@@ -304,9 +304,10 @@ class SubmissionWorkflowController extends Controller
         $assignment = $submission->assignments()->create([
             'reviewer_id' => $reviewer->id,
             'status' => ReviewAssignment::STATUS_INVITED,
+            'round' => $round = $submission->currentRound(),
             'due_at' => $dueAt->toDateString(),
         ]);
-        SubmissionWorkflow::log($submission, 'reviewer_assigned', 'Évaluateur invité : '.$reviewer->fullName().' (échéance le '.$dueAt->translatedFormat('j F Y').').', auth()->user(), ['assignment_id' => $assignment->id, 'reviewer_id' => $reviewer->id]);
+        SubmissionWorkflow::log($submission, 'reviewer_assigned', 'Évaluateur invité : '.$reviewer->fullName().' (tour '.$round.', échéance le '.$dueAt->translatedFormat('j F Y').').', auth()->user(), ['assignment_id' => $assignment->id, 'reviewer_id' => $reviewer->id, 'round' => $round]);
 
         return $assignment;
     }

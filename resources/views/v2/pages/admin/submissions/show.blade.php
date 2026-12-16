@@ -139,11 +139,12 @@
     {{-- Évaluateurs --}}
     <section class="tg-wf-card" aria-labelledby="g-reviewers">
         <h2 id="g-reviewers">Évaluateurs</h2>
+        <p class="tg-help">Tour d'évaluation en cours : {{ $round }}. Un évaluateur d'un tour précédent peut être réinvité au tour en cours.</p>
         @forelse ($assignments as $a)
             @php $r = $a->review; $done = $r?->submitted_at; @endphp
             <article class="tg-wf-reviewer" id="evaluation-{{ $a->id }}">
                 <header>
-                    <h3>{{ $a->reviewer->fullName() }} <small>{{ $a->reviewer->email }}</small></h3>
+                    <h3>{{ $a->reviewer->fullName() }} <small>{{ $a->reviewer->email }} · tour {{ $a->round }}</small></h3>
                     <span><span class="tg-st tg-st-{{ ['done' => 'green', 'accepted' => 'blue', 'declined' => 'red', 'reminded' => 'orange'][$a->status] ?? 'amber' }}">{{ $a->statusLabel() }}</span>
                         @if ($a->isLate())<span class="tg-wf-days is-late">En retard</span>@endif</span>
                 </header>
