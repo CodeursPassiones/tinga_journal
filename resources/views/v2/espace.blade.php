@@ -123,7 +123,7 @@
         </main>
     </div>
 
-    <script src="{{ asset('assets/js/vendor/jquery-3.3.1.js') }}"></script>
+    <script src="{{ asset('assets/js/vendor/jquery-3.3.1.min.js') }}"></script>
     <script src="{{ asset('assets/js/custom/sweetalert2.min.js') }}"></script>
     <script src="{{ asset('assets/js/custom/axios.min.js') }}"></script>
     <script src="{{ asset('app-js/modules.js') }}"></script>
