@@ -8,10 +8,23 @@
 @section('title', $issue->title . ' (' . $tgLabel . ') | Tɩ́ɩ́ŋá')
 @section('description', \Illuminate\Support\Str::limit(trim(preg_replace('/\s+/', ' ', strip_tags($issue->description ?: $issue->typeLabel() . ' de la revue Tɩ́ɩ́ŋá'))), 160))
 @section('canonical', route('v2.issues.show', $issue->id))
+@if (! empty($preview))
+    @section('robots', 'noindex,nofollow')
+@endif
 @section('style')
     <link rel="stylesheet" href="{{ asset('assets/css/v2/issues.css') }}">
+    @if (! empty($preview))
+        <link rel="stylesheet" href="{{ asset('assets/css/v2/editor.css') }}">
+    @endif
 @endsection
 @section('banner')
+    @if (! empty($preview))
+        <div class="tg-ed-banner" role="status">
+            <strong>Aperçu réservé à la rédaction.</strong>
+            Ce numéro est « {{ $issue->status === 'published' ? 'publié' : 'en brouillon' }} » ; le public ne voit que les articles publiés.
+            <a href="{{ route('admin.issues-v2.edit', $issue) }}">Retour à l'édition du numéro</a>
+        </div>
+    @endif
     <div class="tg-crumbs">
         <div class="tg-crumbs-in">
             <x-tg.breadcrumb :items="[['label' => 'Accueil', 'url' => route('home')], ['label' => 'Publications', 'url' => route('v2.issues.index')], ['label' => $tgLabel]]" />
@@ -50,7 +63,7 @@
                             <li>
                                 <span class="tg-toc-n">{{ sprintf('%02d', $article->toc_number) }}</span>
                                 <div class="tg-toc-main">
-                                    <h3><a href="{{ route('web.articles.show', $article->id) }}">{{ $article->title }}</a></h3>
+                                    <h3><a href="{{ ! empty($preview) ? route('admin.editor.preview', $article) : route('web.articles.show', $article->id) }}">{{ $article->title }}</a></h3>
                                     <p>
                                         {{ $article->articleUsers->sortBy(fn ($au) => [$au->order ?: PHP_INT_MAX, $au->id])->map(fn ($au) => $au->user ? trim($au->user->firstname . ' ' . $au->user->lastname) : null)->filter()->implode(', ') }}
                                         @if ($article->pages) · p. {{ $article->pages }} @endif

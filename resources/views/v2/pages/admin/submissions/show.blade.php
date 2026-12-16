@@ -84,7 +84,7 @@
         <section class="tg-wf-card" aria-labelledby="g-article">
             <h2 id="g-article">Publication</h2>
             @if ($submission->article_id)
-                <p>Un article brouillon (non publié) a été préparé pour cette soumission (n° {{ $submission->article_id }}).</p>
+                <p>Un article brouillon (non publié) a été préparé pour cette soumission (n° {{ $submission->article_id }}). <a href="{{ \Illuminate\Support\Facades\Route::has('admin.editor.edit') ? route('admin.editor.edit', $submission->article_id) : '#' }}">Ouvrir dans l'éditeur d'article</a></p>
             @else
                 <form method="post" action="{{ route('admin.submissions.prepare-article', $submission) }}" class="tg-wf-inline">@csrf
                     <div class="tg-field"><label class="tg-label" for="pa-issue">Numéro de destination</label>

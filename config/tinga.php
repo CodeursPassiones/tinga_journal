@@ -40,6 +40,8 @@ return [
     'max_file_kb' => [
         'manuscript' => 20 * 1024,      // .docx / .odt
         'issue_pdf' => 60 * 1024,       // PDF du numéro complet
+        'issue_cover' => 4 * 1024,      // couverture de numéro (image)
+        'article_pdf' => 20 * 1024,     // PDF d'un article (éditeur, lot I)
         'event_attachment' => 10 * 1024, // PDF joint à un événement
     ],
 
