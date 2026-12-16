@@ -40,6 +40,18 @@ class Handler extends ExceptionHandler
     {
         $view = 'v2.errors.'.$e->getStatusCode();
 
+        // 419 (session expirée) : après reconnexion, on revient à la page d'où venait la requête.
+        if ($e->getStatusCode() === 419 && Design::enabled()) {
+            $previous = url()->previous();
+            if (str_starts_with($previous, url('/').'/') && ! str_contains($previous, '/login')) {
+                try {
+                    session()->put('url.intended', $previous);
+                } catch (Throwable $t) {
+                    $this->report($t);
+                }
+            }
+        }
+
         try {
             if (Design::enabled() && view()->exists($view)) {
                 return response()->view($view, [

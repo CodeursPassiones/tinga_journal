@@ -53,6 +53,11 @@ class AuthController extends Controller
                 if (Design::enabled()) {
                     // admin/manager : l'espace (lien vers l'administration dans le bandeau) ; les autres : /espace.
                     $response['redirect'] = route('espace.dashboard');
+                    // Retour à la page d'origine après une session expirée (419) : chemin du site uniquement.
+                    $intended = session()->pull('url.intended');
+                    if (is_string($intended) && str_starts_with($intended, url('/').'/') && ! str_starts_with(substr($intended, strlen(url('/'))), '//')) {
+                        $response['redirect'] = $intended;
+                    }
                 }
 
                 return response()->json($response);

@@ -30,3 +30,17 @@
 .tg-v2 .tg-wf-grade legend { font-weight: 600; margin-bottom: 4px; padding: 0; }
 .tg-v2 .tg-wf-grade label { display: inline-flex; align-items: center; gap: 4px; }
 @media (max-width: 640px) { .tg-v2 .tg-wf-grid { grid-template-columns: 1fr; } }
+
+/* Centre de notifications (lot H, #54) */
+.tg-v2 .tg-nt-filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 16px; }
+.tg-v2 .tg-nt-filter { padding: 6px 12px; border: 1px solid var(--tg-bordure); text-decoration: none; color: inherit; }
+.tg-v2 .tg-nt-filter.is-active { background: var(--tg-nuit); color: var(--tg-lumiere); border-color: var(--tg-nuit); }
+.tg-v2 .tg-nt-readall { margin-left: auto; }
+.tg-v2 .tg-nt-list { list-style: none; margin: 0 0 16px; padding: 0; }
+.tg-v2 .tg-nt-item { border-bottom: 1px solid var(--tg-bordure); }
+.tg-v2 .tg-nt-item.is-unread { border-left: 4px solid var(--tg-or); background: #fffaf0; }
+.tg-v2 .tg-nt-link { display: block; width: 100%; text-align: left; background: none; border: 0; padding: 12px 14px; cursor: pointer; font: inherit; color: inherit; }
+.tg-v2 .tg-nt-link:hover, .tg-v2 .tg-nt-link:focus-visible { background: rgba(0, 0, 0, .04); }
+.tg-v2 .tg-nt-title { display: block; font-weight: 700; }
+.tg-v2 .tg-nt-body { display: block; margin: 2px 0; }
+.tg-v2 .tg-nt-date { display: block; font-size: 12px; color: var(--tg-gris); }

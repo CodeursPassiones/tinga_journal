@@ -800,14 +800,16 @@ class RefonteGCircuitTest extends TestCase
         $this->assertSame('rejected', $s->fresh()->stage);
     }
 
-    public function test_aucun_courriel_hors_invitation_et_decision(): void
+    public function test_courriels_du_circuit_limites_a_l_auteur_concerne(): void
     {
         Mail::fake();
         $admin = $this->user('admin');
         $s = $this->submission('received');
         $this->actingAs($admin)->post(route('admin.submissions.start-review', $s));
         $this->post(route('admin.submissions.messages', $s), ['text' => 'Bonjour']);
-        Mail::assertNothingSent(); // le reste relève du lot H (EditorialMailer::notify)
+        // Lot H : passage en évaluation et message arrivent à l'auteur seulement (pas d'envoi à la rédaction pour ses propres actions).
+        Mail::assertSent(\App\Mail\NotificationMail::class, 2);
+        Mail::assertSent(\App\Mail\NotificationMail::class, fn ($m) => $m->hasTo($this->author->email));
     }
 
     // --- Passage en article -----------------------------------------------------------------
