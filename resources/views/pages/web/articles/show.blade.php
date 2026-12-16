@@ -107,8 +107,12 @@
 
                                     @switch($article->status)
                                         @case('PUBLISHED')
-                                            <li><a href="{{ route('admin.articles.hide', $article->id) }}" class="sj-action-link"><i
-                                                        class="fa fa-eye-slash"></i><span>Cacher</span></a></li>
+                                            <li><form method="POST" action="{{ route('admin.articles.hide', $article->id) }}"
+                                                    onsubmit="return confirm('Dépublier cet article ?')">
+                                                    @csrf
+                                                    <button type="submit" class="sj-action-link btn btn-link p-0"><i
+                                                        class="fa fa-eye-slash"></i><span>Cacher</span></button>
+                                                </form></li>
                                         @break
 
                                         @default

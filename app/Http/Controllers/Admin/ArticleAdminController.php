@@ -366,7 +366,7 @@ class ArticleAdminController extends Controller
                 'publication_date' => now(),
             ]);
 
-            return to_route('admin.articles.list', 'PUBLISHED');
+            return to_route('admin.articles.list', 'PUBLISHED')->with('success', 'Article publié.');
         } catch (\Throwable $th) {
             return response()->json(['ok' => false, 'message' => $th->getMessage()]);
             // return response()->json(['ok' => false, 'message' => 'Une erreur s\'est produite. Veuillez réessayer.']);
@@ -386,7 +386,7 @@ class ArticleAdminController extends Controller
             // return response()->json(['message' => 'Article publié avec succès.', 'ok' => true, 'article_id' => $article->id]);
             Article::where('discipline_id', $article->discipline_id)->take(3)->get();
 
-            return to_route('admin.articles.list', 'SUBMITTED');
+            return to_route('admin.articles.list', 'SUBMITTED')->with('success', 'Article dépublié.');
         } catch (\Throwable $th) {
             return response()->json(['ok' => false, 'message' => $th->getMessage()]);
             // return response()->json(['ok' => false, 'message' => 'Une erreur s\'est produite. Veuillez réessayer.']);

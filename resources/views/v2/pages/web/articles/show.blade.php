@@ -98,7 +98,11 @@
             <span>{{ __('Publié le :date', ['date' => $tgDate->isoFormat('D MMMM YYYY')]) }}</span>
             @auth
                 @if ($article->status === 'PUBLISHED')
-                    <a class="tg-hidebtn" href="{{ route('admin.articles.hide', $article->id) }}">@lang('Cacher')</a>
+                    <form method="POST" action="{{ route('admin.articles.hide', $article->id) }}" style="display:inline"
+                        onsubmit="return confirm('{{ __('Dépublier cet article ?') }}')">
+                        @csrf
+                        <button type="submit" class="tg-hidebtn">@lang('Cacher')</button>
+                    </form>
                 @endif
             @endauth
         </div>

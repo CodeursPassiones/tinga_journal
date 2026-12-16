@@ -22,6 +22,9 @@
 @endsection
 @section('admin-content')
     <div id="sj-content" class="sj-content sj-addarticleholdcontent">
+        @if (session('success'))
+            <div class="alert alert-success" role="status">{{ session('success') }}</div>
+        @endif
         <div class="sj-dashboardboxtitle sj-titlewithform">
             <h2>Articles</h2>
             <form class="sj-formtheme sj-formsearchvtwo" id="searchForm"
@@ -105,9 +108,11 @@
                                         @if ($article->state === 'VALID')
                                             @switch($article->status)
                                                 @case('SUBMITTED')
-                                                    <a href={{ route('admin.articles.publish', $article->id) }}>
-                                                        <i class="fa fa-share" id="shareArticle"></i>
-                                                    </a>
+                                                    <form method="POST" action="{{ route('admin.articles.publish', $article->id) }}"
+                                                        style="display:inline" onsubmit="return confirm('Publier cet article ?')">
+                                                        @csrf
+                                                        <button type="submit" class="btn btn-link p-0" title="Publier"><i class="fa fa-share" id="shareArticle"></i></button>
+                                                    </form>
                                                     <a href={{ route('admin.articles.view.metadata', $article->matricule) }}
                                                         class="sj-pencilbtn">
                                                         <i class="ti-pencil"></i>
@@ -133,9 +138,11 @@
                                                 @break
 
                                                 @case('PUBLISHED')
-                                                    <a href={{ route('admin.articles.hide', $article->id) }}>
-                                                        <i class="fa fa-lock" id="hideArticle"></i>
-                                                    </a>
+                                                    <form method="POST" action="{{ route('admin.articles.hide', $article->id) }}"
+                                                        style="display:inline" onsubmit="return confirm('Dépublier cet article ?')">
+                                                        @csrf
+                                                        <button type="submit" class="btn btn-link p-0" title="Dépublier"><i class="fa fa-lock" id="hideArticle"></i></button>
+                                                    </form>
                                                     <a href={{ route('web.articles.show', $article->id) }} class="sj-eyebtn"
                                                         target="_blank">
                                                         <i class="ti-eye"></i>

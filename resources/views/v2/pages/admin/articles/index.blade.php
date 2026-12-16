@@ -4,6 +4,10 @@
     <h1>Articles</h1>
     <p class="tg-ad-lead">Ouvrez un article pour voir ses détails et le modifier, le publier ou le supprimer.</p>
 
+    @if (session('success'))
+        <div class="ev-ad-flash" role="status">{{ session('success') }}</div>
+    @endif
+
     @include('v2.pages.admin.partials.toolbar', ['url' => route('admin.articles.list', $status)])
 
     @if ($articles->isEmpty())
@@ -43,8 +47,11 @@
                                     @if ($article->state === 'VALID')
                                         @switch($article->status)
                                             @case('SUBMITTED')
-                                                <a class="tg-btn tg-btn-primary tg-btn-sm" id="shareArticle"
-                                                    href="{{ route('admin.articles.publish', $article->id) }}">Publier</a>
+                                                <form method="POST" action="{{ route('admin.articles.publish', $article->id) }}"
+                                                    style="display:inline" onsubmit="return confirm('Publier cet article ?')">
+                                                    @csrf
+                                                    <button type="submit" class="tg-btn tg-btn-primary tg-btn-sm" id="shareArticle">Publier</button>
+                                                </form>
                                                 <a class="tg-btn tg-btn-outline tg-btn-sm"
                                                     href="{{ route('admin.articles.view.metadata', $article->matricule) }}">Modifier</a>
                                                 <a class="tg-btn tg-btn-outline tg-btn-sm"
@@ -58,8 +65,11 @@
                                             @break
 
                                             @case('PUBLISHED')
-                                                <a class="tg-btn tg-btn-outline tg-btn-sm" id="hideArticle"
-                                                    href="{{ route('admin.articles.hide', $article->id) }}">Dépublier</a>
+                                                <form method="POST" action="{{ route('admin.articles.hide', $article->id) }}"
+                                                    style="display:inline" onsubmit="return confirm('Dépublier cet article ?')">
+                                                    @csrf
+                                                    <button type="submit" class="tg-btn tg-btn-outline tg-btn-sm" id="hideArticle">Dépublier</button>
+                                                </form>
                                                 <a class="tg-btn tg-btn-outline tg-btn-sm"
                                                     href="{{ route('web.articles.show', $article->id) }}" target="_blank" rel="noopener">Voir sur le site</a>
                                             @break
