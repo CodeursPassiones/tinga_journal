@@ -220,7 +220,7 @@
                                             <div class="ml-auto">
                                                 <div class="tetx-right">
                                                     <span><i class="fa fa-id-badge"></i> Matricule :
-                                                        {{ $article->matricule }}
+                                                        {{ $article->display_matricule }}
                                                     </span>
                                                 </div>
                                             </div>

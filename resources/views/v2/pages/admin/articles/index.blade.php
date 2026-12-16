@@ -18,7 +18,7 @@
                             <div class="tg-ad-meta">
                                 <span>@formatDate($article->publication_date)</span>
                                 <span>{{ $status === 'DRAFT' ? '' : $article->discipline->name }}</span>
-                                <span>ID : {{ $article->matricule }}</span>
+                                <span>ID : {{ $article->display_matricule }}</span>
                                 <span>{{ $article->user->lastname . ' ' . $article->user->firstname }}</span>
                             </div>
                         </summary>
