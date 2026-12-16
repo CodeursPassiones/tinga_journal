@@ -2,6 +2,7 @@
 @section('title', ($submission->matricule ?? 'Soumission').' - Tɩ́ɩ́ŋá')
 @section('style')
     <link rel="stylesheet" href="{{ asset('assets/css/v2/soumission.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/v2/circuit.css') }}">
 @endsection
 @section('web-content')
     @php
@@ -29,6 +30,20 @@
         </ol>
     @endif
 
+    @if ($submission->stage === 'revisions')
+        <div class="tg-wf-banner" role="status">
+            <h2>Action attendue : révisions demandées</h2>
+            @if ($submission->revision_due_at)<p>Date limite : <b>{{ $submission->revision_due_at->translatedFormat('j F Y') }}</b>.</p>@endif
+            @if ($decision && ! empty($decision->data['message']))<p class="tg-wf-text">{{ $decision->data['message'] }}</p>@endif
+            <p><a class="tg-btn tg-btn-primary" href="{{ route('espace.submissions.revise', $submission) }}">Déposer la version révisée</a></p>
+        </div>
+    @elseif (in_array($submission->stage, ['accepted', 'rejected'], true) && $decision && ! empty($decision->data['message']))
+        <section class="tg-sb-card" aria-labelledby="sb-dec">
+            <h2 id="sb-dec">Message de la rédaction</h2>
+            <p class="tg-wf-text">{{ $decision->data['message'] }}</p>
+        </section>
+    @endif
+
     <section class="tg-sb-card" aria-labelledby="sb-meta">
         <h2 id="sb-meta">Informations</h2>
         <dl class="tg-sb-dl">
@@ -49,6 +64,30 @@
         <h2 id="sb-files">Fichiers déposés</h2>
         @include('v2.pages.espace.submissions.partials-filelist', ['files' => $submission->files])
         @if ($submission->files->isEmpty())<p class="tg-ad-empty">Aucun fichier.</p>@endif
+    </section>
+
+    @if ($reviews->isNotEmpty())
+        <section class="tg-sb-card" aria-labelledby="sb-rev">
+            <h2 id="sb-rev">Avis des évaluateurs (anonymes)</h2>
+            @foreach ($reviews as $r)
+                <article class="tg-wf-reviewer">
+                    <h3>{{ $r['label'] }} : {{ $r['verdict'] }}</h3>
+                    <p class="tg-wf-text">{{ $r['comment'] }}</p>
+                </article>
+            @endforeach
+        </section>
+    @endif
+
+    <section class="tg-sb-card" aria-labelledby="messages">
+        <h2 id="messages">Messages avec la rédaction</h2>
+        @include('v2.pages.espace.partials.thread', [
+            'messages' => $messages,
+            'mine' => fn ($m) => $m->user_id === auth()->id(),
+            'labeler' => fn ($m) => $m->user_id === auth()->id() ? 'Vous' : 'Rédaction',
+            'action' => route('espace.submissions.messages', $submission),
+            'fieldId' => 'au-msg',
+            'legend' => 'Votre message à la rédaction',
+        ])
     </section>
 
     <section class="tg-sb-card" aria-labelledby="sb-hist">

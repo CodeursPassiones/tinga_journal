@@ -2,6 +2,7 @@
 @section('title', 'Mon espace - Tɩ́ɩ́ŋá')
 @section('style')
     <link rel="stylesheet" href="{{ asset('assets/css/v2/soumission.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/v2/circuit.css') }}">
 @endsection
 @section('web-content')
     <h1>Bonjour {{ auth()->user()->firstname }}</h1>
@@ -15,6 +16,12 @@
                     <li><b>{{ $tile['value'] }}</b><span>{{ $tile['label'] }}</span></li>
                 @endforeach
             </ul>
+            @if ($key === 'staff' && $staff)
+                @include('v2.pages.espace.dashboard-staff')
+            @endif
+            @if ($key === 'reviewer' && $reviewer)
+                @include('v2.pages.espace.dashboard-reviewer')
+            @endif
             @if ($key === 'author')
                 @include('v2.pages.espace.submissions.dashboard-block')
             @endif

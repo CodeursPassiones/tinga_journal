@@ -292,15 +292,15 @@ class RefonteFondationsTest extends TestCase
     public function test_une_entree_apparait_quand_la_route_du_lot_existe(): void
     {
         config(['tinga.design_v2' => true]);
-        $reviewer = $this->user('reviewer');
+        $admin = $this->user('admin');
 
-        // Entrée d'un lot pas encore livré : masquée tant que sa route n'existe pas.
-        $this->actingAs($reviewer)->get('/espace')->assertDontSee('Mes évaluations');
+        // Entrée d'un lot pas encore livré (éditeur d'article, lot I) : masquée tant que sa route n'existe pas.
+        $this->actingAs($admin)->get('/espace')->assertDontSee('Éditeur d\'article', false)->assertDontSee('Éditeur d&#039;article', false);
 
-        Route::middleware(['web', 'design.v2', 'auth'])->get('/espace/evaluations', fn () => 'x')->name('espace.reviews.index');
+        Route::middleware(['web', 'design.v2', 'auth'])->get('/admin/editeur', fn () => 'x')->name('admin.editor.index');
         app('router')->getRoutes()->refreshNameLookups();
 
-        $this->actingAs($reviewer)->get('/espace')->assertSee('Mes évaluations');
+        $this->actingAs($admin)->get('/espace')->assertSee('Éditeur d&#039;article', false);
     }
 
     public function test_cloche_avec_compteur_de_notifications_non_lues(): void
@@ -321,7 +321,7 @@ class RefonteFondationsTest extends TestCase
         Submission::factory()->count(2)->create(['stage' => Submission::STAGE_RECEIVED]);
 
         $this->actingAs($this->user('admin'))->get('/espace')->assertSee('Nouvelles soumissions');
-        $this->actingAs($this->user('reviewer'))->get('/espace')->assertSee('Dossiers à évaluer');
+        $this->actingAs($this->user('reviewer'))->get('/espace')->assertSee('Invitations en attente');
         $this->actingAs($this->user('author'))->get('/espace')->assertSee('Mes soumissions');
     }
 
