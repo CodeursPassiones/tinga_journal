@@ -47,6 +47,12 @@
     <div class="tg-footer-base">
         <div class="tg-footer-base-in">
             <span>© {{ date('Y') }} Tɩ́ɩ́ŋá. Tous droits réservés.</span>
+            @if (\App\Support\Menu::url('v2.legal.terms') || \App\Support\Menu::url('v2.legal.privacy'))
+                <span class="tg-footer-legal">
+                    @if ($tgTerms = \App\Support\Menu::url('v2.legal.terms'))<a href="{{ $tgTerms }}">Conditions d'utilisation</a>@endif
+                    @if ($tgPrivacy = \App\Support\Menu::url('v2.legal.privacy'))<a href="{{ $tgPrivacy }}">Confidentialité</a>@endif
+                </span>
+            @endif
         </div>
     </div>
 </footer>

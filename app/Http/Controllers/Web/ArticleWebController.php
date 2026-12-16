@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Article;
 use App\Models\Discipline;
 use App\Models\Issue;
+use App\Support\Design;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 
@@ -139,7 +140,11 @@ class ArticleWebController extends Controller
             if (!$article || (!auth()->check() && ($article->status !== 'PUBLISHED' || $article->state !== 'VALID'))) {
                 return response()->view(tg_view('errors.404'), [], 404);
             }
-            $similors = Article::where('discipline_id', $article->discipline_id)->where('status', '=', 'PUBLISHED')->where('state', '=', 'VALID')->take(10)->get();
+            // Design v2 : l'article lui-même n'apparaît pas dans ses « articles similaires » (v1 inchangée).
+            $similors = Article::with('articleUsers.user')
+                ->where('discipline_id', $article->discipline_id)->where('status', '=', 'PUBLISHED')->where('state', '=', 'VALID')
+                ->when(Design::enabled(), fn ($q) => $q->whereKeyNot($article->id))
+                ->take(10)->get();
 
             return view(tg_view('pages.web.articles.show'), compact('article', 'similors'));
         } catch (\Throwable $th) {

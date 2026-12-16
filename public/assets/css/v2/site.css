@@ -50,6 +50,8 @@
 .tg-v2 .tg-footer ul { list-style: none; margin: 0; padding: 0; line-height: 1.9; }
 .tg-v2 .tg-footer p { margin: 0 0 10px; line-height: 1.6; }
 .tg-v2 .tg-footer-base { border-top: 1px solid rgba(216, 213, 168, .2); }
+.tg-v2 .tg-footer-legal { display: flex; gap: 16px; flex-wrap: wrap; }
+.tg-v2 .tg-footer-legal a { color: inherit; }
 .tg-v2 .tg-footer-base-in { max-width: var(--tg-max); margin: 0 auto; padding: 12px var(--tg-pad); font-size: 12px; color: #a9a67f; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
 
 /* ---- Structure des pages ---- */
