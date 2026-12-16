@@ -1,24 +1,35 @@
 # Polices Noto (auto-hébergées)
 
-Les fichiers ci-dessous sont attendus dans ce dossier (WOFF2, sous-ensembles `latin` et `latin-ext`). Ils ne sont pas versionnés pour l'instant : sans eux, `public/assets/css/v2/tinga.css` retombe sur la pile système (Georgia / police sans-serif du système).
+Utilisées par `public/assets/css/v2/tinga.css`. Pour chaque graisse, deux fichiers WOFF2 :
 
-Pour chaque nom, deux fichiers : `-latin.woff2` et `-latin-ext.woff2`.
+- `-latin.woff2` : sous-ensemble `latin` standard de Google Fonts (U+0000-00FF, ponctuation U+2000-206F, €, etc.) ;
+- `-latin-ext.woff2` : sous-ensemble **sur mesure** U+0100-02AF, U+0300-036F, U+1E00-1EFF.
 
-- `NotoSerif-Regular` (400)
-- `NotoSerif-Italic` (400 italique)
-- `NotoSerif-SemiBold` (600)
-- `NotoSerif-Bold` (700)
-- `NotoSans-Regular` (400)
-- `NotoSans-SemiBold` (600)
-- `NotoSans-Bold` (700)
+| Fichier | Graisse |
+|---|---|
+| `NotoSerif-Regular` | 400 |
+| `NotoSerif-Italic` | 400 italique |
+| `NotoSerif-SemiBold` | 600 |
+| `NotoSerif-Bold` | 700 |
+| `NotoSans-Regular` | 400 |
+| `NotoSans-SemiBold` | 600 |
+| `NotoSans-Bold` | 700 |
 
-Exemple : `NotoSerif-Regular-latin.woff2`, `NotoSerif-Regular-latin-ext.woff2`.
+## Pourquoi un `latin-ext` sur mesure
 
-## Où les obtenir
+Le `latin-ext` standard de Google contient ɩ ŋ ɛ ɔ ʊ mais **pas** les accents combinants (U+0301 est rangé dans le sous-ensemble `vietnamese`). Or « Tɩ́ɩ́ŋá » et les tons des langues du Togo s'écrivent avec ces accents : la lettre et son accent doivent être dans le même fichier pour que l'accent soit bien placé. Le fichier `latin-ext` réunit donc lettres étendues (U+0100-02AF), accents combinants (U+0300-036F) et lettres accentuées (U+1E00-1EFF).
 
-- Google Fonts (Noto Serif / Noto Sans), ou le dépôt https://github.com/notofonts ; ou https://gwfh.mranftl.com/fonts (google-webfonts-helper) pour obtenir directement les WOFF2 par sous-ensemble.
-- Les caractères africains (ɩ ŋ ɛ ɔ) et les tons combinants (Tɩ́ɩ́ŋá) relèvent de `latin-ext` et des diacritiques combinants (U+0300-036F) : vérifier leur présence après ajout.
+Les blocs Latin étendu C et D (U+2C60-2C7F, U+A720-A7FF) et les symboles monétaires autres que € ne sont pas inclus : ils s'affichent avec la police de secours.
+
+## Régénérer
+
+Avec l'API Google Fonts (paramètre `text=`, limité à environ 5 600 caractères d'URL, ce qui fixe la plage ci-dessus) :
+
+- `latin` : `https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400` puis le fichier du bloc `/* latin */` ;
+- `latin-ext` : même URL suivie de `&text=` et des caractères U+0100-02AF, U+0300-036F et U+1E00-1EFF encodés en URL.
+
+Envoyer un User-Agent de navigateur récent pour obtenir du WOFF2.
 
 ## Licence
 
-SIL Open Font License 1.1 (OFL) : redistribution et auto-hébergement autorisés. Conserver le texte de la licence avec les fichiers.
+SIL Open Font License 1.1 (`OFL.txt`) : redistribution et auto-hébergement autorisés.
