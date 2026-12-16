@@ -40,7 +40,7 @@
                     <a class="tg-btn tg-btn-primary" href="{{ route('v2.calls.show', $call->slug) }}">Lire l'appel : {{ $call->title }}</a>
                 @endif
                 @if ($issue)
-                    <a class="tg-btn {{ $call ? 'tg-btn-outline' : 'tg-btn-primary' }}" href="{{ route('web.issues.list', $issue->volume_id) }}">Consulter le numéro : {{ $issue->title }}</a>
+                    <a class="tg-btn {{ $call ? 'tg-btn-outline' : 'tg-btn-primary' }}" href="{{ route('v2.issues.show', $issue) }}">Consulter le numéro : {{ $issue->title }}</a>
                 @endif
             </div>
         @endif

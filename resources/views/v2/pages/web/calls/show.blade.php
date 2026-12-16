@@ -19,9 +19,9 @@
         <dl class="tg-call-facts">
             @if ($call->theme)<dt>Thème</dt><dd>{{ $call->theme }}</dd>@endif
             @if ($call->deadline)<dt>Date limite</dt><dd>{{ $call->deadline->translatedFormat('j F Y') }}</dd>@endif
-            @if ($call->issue)
+            @if ($call->issue && $call->issue->status === \App\Models\Issue::STATUS_PUBLISHED)
                 <dt>Numéro visé</dt>
-                <dd><a href="{{ route('web.issues.list', $call->issue->volume_id) }}">{{ $call->issue->title }}</a></dd>
+                <dd><a href="{{ route('v2.issues.show', $call->issue) }}">{{ $call->issue->title }}</a></dd>
             @endif
         </dl>
 

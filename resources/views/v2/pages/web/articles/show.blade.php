@@ -64,15 +64,15 @@
     <script type="application/ld+json">{!! json_encode($ld, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}</script>
 @endpush
 @section('banner')
-    @include('v2.partials.pagehead', [
-        'eyebrow' => 'Numéro : ' . $article->issue->title . ' · Volume ' . $article->issue->volume->title . ' (' . $article->issue->volume->year . ')',
-        'heading' => $article->title,
-        'crumbs' => [
-            ['label' => 'Accueil', 'url' => route('home')],
-            ['label' => 'Articles', 'url' => route('web.articles.list')],
-            ['label' => 'Article'],
-        ],
-    ])
+    <div class="tg-crumbs">
+        <div class="tg-crumbs-in">
+            <x-tg.breadcrumb :items="[
+                ['label' => 'Accueil', 'url' => route('home')],
+                ['label' => 'Publications', 'url' => \App\Support\Menu::url('v2.issues.index', 'web.volumes.list')],
+                ['label' => 'Article'],
+            ]" />
+        </div>
+    </div>
 @endsection
 
 @section('web-content')
