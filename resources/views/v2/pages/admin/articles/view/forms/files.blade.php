@@ -29,7 +29,7 @@
                     <ul class="tg-ad-files">
                         @foreach ($article->files as $file)
                             <li>
-                                <a href="{{ asset($file->path) }}" target="_blank" rel="noopener">{{ $file->name }}</a>
+                                <a href="{{ route('web.files.download', ['file' => $file->id, 'inline' => 1]) }}" target="_blank" rel="noopener">{{ $file->name }}</a>
                                 <label class="tg-check" style="margin:0" for="delete_file_{{ $file->id }}">
                                     <input type="checkbox" name="delete_files[]" id="delete_file_{{ $file->id }}" value="{{ $file->id }}">
                                     Supprimer
