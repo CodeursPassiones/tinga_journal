@@ -54,8 +54,8 @@ class AuthPagesDesignTest extends TestCase
             ->assertSee('name="remember"', false)
             ->assertSee('for="tg-remember"', false)
             ->assertSee('autocomplete="current-password"', false)
-            ->assertSee('Espace éditorial')
-            ->assertSee('Réservé aux membres de la rédaction.');
+            ->assertSee('Connexion')
+            ->assertSee('Auteurs, évaluateurs et rédaction');
     }
 
     public function test_mot_de_passe_oublie_v2(): void
