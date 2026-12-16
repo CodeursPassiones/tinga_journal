@@ -10,8 +10,8 @@
     <link rel="apple-touch-icon" href="{{ asset('assets/apple-touch-icon.png') }}">
     <link rel="icon" href="{{ asset('assets/images/favicon.png') }}" type="image/x-icon">
 
-    <link rel="stylesheet" href="{{ asset('assets/css/v2/tinga.css') }}">
-    <link rel="stylesheet" href="{{ asset('assets/css/v2/site.css') }}">
+    <link rel="stylesheet" href="{{ asset_v('assets/css/v2/tinga.css') }}">
+    <link rel="stylesheet" href="{{ asset_v('assets/css/v2/site.css') }}">
 
     @yield('style')
 </head>
@@ -35,7 +35,7 @@
     </main>
     @include('v2.partials.footer')
 
-    <script src="{{ asset('assets/js/v2/site.js') }}"></script>
+    <script src="{{ asset_v('assets/js/v2/site.js') }}"></script>
     @stack('js')
 </body>
 

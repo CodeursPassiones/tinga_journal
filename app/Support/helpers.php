@@ -44,3 +44,16 @@ if (! function_exists('tinga_settings_forget')) {
         \App\Support\Settings::forget();
     }
 }
+
+if (! function_exists('asset_v')) {
+    /**
+     * URL d'un fichier de public/ avec version par date de modification (?v=...),
+     * pour que le cache long du navigateur ne serve pas une ancienne version.
+     * Repli sans ?v si le fichier n'existe pas.
+     * Usage : asset_v('assets/css/v2/tinga.css')
+     */
+    function asset_v(string $path): string
+    {
+        return \App\Support\Asset::v($path);
+    }
+}
