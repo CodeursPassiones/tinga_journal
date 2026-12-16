@@ -33,7 +33,7 @@ class RegisterWebController extends Controller
             'institution' => ['required', 'string', 'max:190'],
             // Pas de règle `unique` sur le courriel : elle révélerait les comptes existants.
             'orcid' => ['nullable', 'string', new Orcid, 'unique:users,orcid'],
-            'password' => ['required', 'confirmed', Password::min(10)->letters()->numbers()],
+            'password' => ['required', 'confirmed', Password::defaults()],
             'terms' => ['accepted'],
         ], [
             'firstname.required' => __('Indiquez votre prénom.'),

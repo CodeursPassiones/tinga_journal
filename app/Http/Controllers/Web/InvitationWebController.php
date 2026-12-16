@@ -27,7 +27,7 @@ class InvitationWebController extends Controller
         }
 
         $data = $request->validate([
-            'password' => ['required', 'confirmed', Password::min(10)->letters()->numbers()],
+            'password' => ['required', 'confirmed', Password::defaults()],
             'terms' => ['accepted'],
         ], [
             'password.required' => __('Choisissez un mot de passe.'),
