@@ -1,0 +1,32 @@
+/* Refonte G (#53) : circuit éditorial, évaluateurs, messages, tableau de bord. */
+.tg-v2 .tg-wf-tabs { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 16px; padding: 0; }
+.tg-v2 .tg-wf-tabs a { display: inline-block; padding: 6px 12px; border: 1px solid var(--tg-bordure); background: var(--tg-blanc); text-decoration: none; font-size: 14px; }
+.tg-v2 .tg-wf-tabs a[aria-current="page"] { border-color: var(--tg-olive); font-weight: 700; }
+.tg-v2 .tg-wf-tabs b { color: var(--tg-gris); margin-left: 4px; }
+.tg-v2 .tg-wf-days { font-weight: 700; }
+.tg-v2 .tg-wf-days.is-warn { color: #8a4b0d; }
+.tg-v2 .tg-wf-days.is-late { color: #8c231a; }
+.tg-v2 .tg-wf-card { background: var(--tg-blanc); border: 1px solid var(--tg-bordure); padding: 20px; margin-bottom: 20px; }
+.tg-v2 .tg-wf-card h2 { font-size: 19px; margin: 0 0 12px; }
+.tg-v2 .tg-wf-card h3 { font-size: 16px; margin: 16px 0 8px; }
+.tg-v2 .tg-wf-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; }
+.tg-v2 .tg-wf-inline { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; margin: 6px 0; }
+.tg-v2 .tg-wf-inline .tg-field { margin: 0; }
+.tg-v2 .tg-wf-reviewer { border: 1px solid var(--tg-bordure); padding: 14px; margin-bottom: 14px; }
+.tg-v2 .tg-wf-reviewer header { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; align-items: baseline; }
+.tg-v2 .tg-wf-report { background: var(--tg-papier); padding: 10px 12px; margin: 10px 0; }
+.tg-v2 .tg-wf-report h4 { margin: 0 0 6px; font-size: 14px; }
+.tg-v2 .tg-wf-text { white-space: pre-wrap; overflow-wrap: anywhere; margin: 4px 0 0; }
+.tg-v2 .tg-wf-thread { margin-bottom: 12px; }
+.tg-v2 .tg-wf-msg { border-left: 4px solid var(--tg-bordure); padding: 6px 12px; margin-bottom: 10px; background: var(--tg-blanc); }
+.tg-v2 .tg-wf-msg.is-mine { border-left-color: var(--tg-olive); }
+.tg-v2 .tg-wf-msg header { font-size: 13px; color: var(--tg-gris); }
+.tg-v2 .tg-wf-msg header b { color: inherit; }
+.tg-v2 .tg-wf-banner { border: 1px solid #8a4b0d; background: #fbe3cc; padding: 14px 16px; margin: 16px 0; max-width: 860px; }
+.tg-v2 .tg-wf-tiles { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; margin: 0 0 16px; }
+.tg-v2 .tg-wf-tiles li { border: 1px solid var(--tg-bordure); background: var(--tg-blanc); padding: 8px 14px; min-width: 110px; }
+.tg-v2 .tg-wf-tiles b { display: block; font-size: 22px; }
+.tg-v2 .tg-wf-grade { display: flex; flex-wrap: wrap; gap: 4px 14px; border: 0; padding: 0; margin: 0 0 12px; }
+.tg-v2 .tg-wf-grade legend { font-weight: 600; margin-bottom: 4px; padding: 0; }
+.tg-v2 .tg-wf-grade label { display: inline-flex; align-items: center; gap: 4px; }
+@media (max-width: 640px) { .tg-v2 .tg-wf-grid { grid-template-columns: 1fr; } }

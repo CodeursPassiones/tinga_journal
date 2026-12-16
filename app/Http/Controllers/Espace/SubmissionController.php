@@ -9,6 +9,7 @@ use App\Models\Submission;
 use App\Models\SubmissionEvent;
 use App\Models\SubmissionFile;
 use App\Rules\Orcid;
+use App\Support\ReviewsForAuthor;
 use App\Support\SubmissionSubmitter;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -43,9 +44,14 @@ class SubmissionController extends Controller
             return redirect()->route('espace.submissions.step', [$submission, 1]);
         }
         $submission->load('discipline', 'call', 'files');
-        $events = $submission->events()->whereIn('type', SubmissionEvent::AUTHOR_VISIBLE)->get();
+        $events = $submission->events()->orderByDesc('id')->whereIn('type', SubmissionEvent::AUTHOR_VISIBLE)->get();
+        // Refonte G : fil auteur <-> rédaction (jamais le fil des évaluateurs) et avis anonymisés.
+        $messages = $submission->messages()->authorThread()->oldest()->get();
+        $submission->messages()->authorThread()->whereNull('read_at')->where('user_id', '!=', auth()->id())->update(['read_at' => now()]);
+        $reviews = ReviewsForAuthor::for($submission);
+        $decision = $events->firstWhere('type', 'decision');
 
-        return view('v2.pages.espace.submissions.show', compact('submission', 'events'));
+        return view('v2.pages.espace.submissions.show', compact('submission', 'events', 'messages', 'reviews', 'decision'));
     }
 
     // --- Assistant --------------------------------------------------------------------------

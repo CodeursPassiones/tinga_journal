@@ -1,0 +1,116 @@
+@extends('v2.espace')
+@section('title', 'Évaluation '.$submission->matricule.' - Tɩ́ɩ́ŋá')
+@section('style')
+    <link rel="stylesheet" href="{{ asset('assets/css/v2/soumission.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/v2/circuit.css') }}">
+@endsection
+@section('web-content')
+    {{-- DOUBLE AVEUGLE : cette page n'affiche aucune donnée d'identité de l'auteur (ni auteur, co-auteurs, courriels, institution). --}}
+    @php
+        $locked = $review?->submitted_at !== null;
+        $d = old() ? old() : ($review ? ['verdict' => $review->verdict, 'comment_author' => $review->comment_author, 'comment_confidential' => $review->comment_confidential, 'grid' => $review->grid ?? []] : []);
+    @endphp
+    <p><a href="{{ route('espace.reviews.index') }}">&larr; Mes évaluations</a></p>
+    <p><span class="tg-sb-mat">{{ $submission->matricule }}</span> <span class="tg-st tg-st-blue">{{ $assignment->statusLabel() }}</span></p>
+    <h1>{{ $submission->title }}</h1>
+    <p class="tg-ad-lead">Échéance : {{ $assignment->due_at?->translatedFormat('j F Y') ?? 'non fixée' }}@if ($assignment->isLate()) <span class="tg-wf-days is-late">(en retard)</span>@endif</p>
+
+    @unless ($assignment->submissionOpen())
+        <p class="tg-wf-banner" role="status">Ce dossier n'est plus en évaluation : les actions sont fermées.</p>
+    @endunless
+
+    <section class="tg-wf-card" aria-labelledby="rv-meta">
+        <h2 id="rv-meta">Article à évaluer</h2>
+        <dl class="tg-sb-dl">
+            <dt>Titre en anglais</dt><dd>{{ $submission->title_en }}</dd>
+            <dt>Type</dt><dd>{{ \App\Models\Submission::ARTICLE_TYPES[$submission->article_type] ?? '-' }}</dd>
+            <dt>Discipline</dt><dd>{{ $submission->discipline?->name ?? '-' }}</dd>
+            <dt>Langue</dt><dd>{{ \App\Models\Submission::languages()[$submission->language] ?? '-' }}</dd>
+            <dt>Résumé</dt><dd>{{ $submission->abstract }}</dd>
+            <dt>Abstract</dt><dd>{{ $submission->abstract_en }}</dd>
+            <dt>Mots-clés</dt><dd>{{ $submission->keywords }} / {{ $submission->keywords_en }}</dd>
+        </dl>
+    </section>
+
+    @if ($assignment->isAwaitingResponse() && $assignment->submissionOpen())
+        <section class="tg-wf-card" aria-labelledby="rv-answer">
+            <h2 id="rv-answer">Votre réponse à l'invitation</h2>
+            <form method="post" action="{{ route('espace.reviews.respond', $assignment) }}">@csrf
+                <fieldset class="tg-radios">
+                    <legend>Acceptez-vous d'évaluer cet article ?</legend>
+                    <label><input type="radio" name="answer" value="accept" required> J'accepte</label>
+                    <label><input type="radio" name="answer" value="decline"> Je décline</label>
+                </fieldset>
+                <div class="tg-field"><label class="tg-label" for="rv-reason">Motif du refus (obligatoire si vous déclinez)</label>
+                    <textarea class="tg-input" id="rv-reason" name="reason" rows="3" maxlength="2000"></textarea></div>
+                <button class="tg-btn tg-btn-primary" type="submit">Envoyer ma réponse</button>
+            </form>
+        </section>
+    @endif
+
+    @if ($assignment->canViewManuscript())
+        <section class="tg-wf-card" aria-labelledby="rv-files">
+            <h2 id="rv-files">Manuscrit anonymisé</h2>
+            <ul class="tg-sb-files">
+                @foreach ($manuscripts as $f)
+                    <li><a href="{{ route('espace.reviews.manuscript', [$assignment, $f]) }}">Manuscrit anonymisé, version {{ $f->version }}</a> <small>{{ $f->sizeLabel() }}</small></li>
+                @endforeach
+            </ul>
+        </section>
+    @endif
+
+    @if ($assignment->canReview() || $locked)
+        <section class="tg-wf-card" aria-labelledby="rv-form">
+            <h2 id="rv-form">Rapport d'évaluation</h2>
+            @if ($locked)
+                <p class="tg-help">Rapport envoyé le {{ $review->submitted_at->translatedFormat('j F Y') }} : {{ \App\Models\Review::VERDICTS[$review->verdict] ?? '' }}, {{ $review->score }}/20.</p>
+            @else
+                <p class="tg-help">Ne mentionnez pas votre identité dans vos commentaires. Enregistrez un brouillon, puis envoyez : l'envoi est définitif.</p>
+            @endif
+            <form method="post" action="{{ route('espace.reviews.save', $assignment) }}" novalidate>@csrf
+                <h3>Grille d'évaluation (1 = insuffisant, 5 = excellent)</h3>
+                @foreach (\App\Models\Review::CRITERIA as $key => $label)
+                    <fieldset class="tg-wf-grade">
+                        <legend>{{ $label }}</legend>
+                        @foreach (range(1, 5) as $n)
+                            <label><input type="radio" name="grid[{{ $key }}]" value="{{ $n }}" @checked((int) ($d['grid'][$key] ?? 0) === $n) @disabled($locked)> {{ $n }}</label>
+                        @endforeach
+                    </fieldset>
+                @endforeach
+
+                <div class="tg-field"><label class="tg-label" for="rv-verdict">Recommandation</label>
+                    <select class="tg-input" id="rv-verdict" name="verdict" @disabled($locked)>
+                        <option value="">Choisir…</option>
+                        @foreach (\App\Models\Review::VERDICTS as $code => $label)
+                            <option value="{{ $code }}" @selected(($d['verdict'] ?? null) === $code)>{{ $label }}</option>
+                        @endforeach
+                    </select></div>
+                <div class="tg-field"><label class="tg-label" for="rv-ca">Commentaires pour l'auteur</label>
+                    <textarea class="tg-input" id="rv-ca" name="comment_author" rows="8" maxlength="10000" @disabled($locked)>{{ $d['comment_author'] ?? '' }}</textarea></div>
+                <div class="tg-field"><label class="tg-label" for="rv-cc">Commentaires confidentiels pour la rédaction</label>
+                    <textarea class="tg-input" id="rv-cc" name="comment_confidential" rows="4" maxlength="10000" @disabled($locked)>{{ $d['comment_confidential'] ?? '' }}</textarea>
+                    <p class="tg-help">Jamais communiqués à l'auteur.</p></div>
+                @unless ($locked)
+                    <div class="tg-wf-inline">
+                        <button class="tg-btn tg-btn-outline" type="submit" name="action" value="draft" formnovalidate>Enregistrer le brouillon</button>
+                        <button class="tg-btn tg-btn-primary" type="submit" name="action" value="submit">Envoyer le rapport (définitif)</button>
+                    </div>
+                @endunless
+            </form>
+        </section>
+    @endif
+
+    @if ($assignment->status !== 'declined')
+        <section class="tg-wf-card" aria-labelledby="messages">
+            <h2 id="messages">Échanges avec la rédaction</h2>
+            @include('v2.pages.espace.partials.thread', [
+                'messages' => $messages,
+                'mine' => fn ($m) => $m->user_id === auth()->id(),
+                'labeler' => fn ($m) => $m->user_id === auth()->id() ? 'Vous' : 'Rédaction',
+                'action' => route('espace.reviews.messages', $assignment),
+                'fieldId' => 'rv-msg',
+                'legend' => 'Message à la rédaction',
+            ])
+        </section>
+    @endif
+@endsection

@@ -24,6 +24,9 @@ return [
     'workflow' => [
         // Délai cible par étape du circuit éditorial, en jours (ambre au-delà de la moitié, rouge au-delà).
         'stage_days' => (int) env('TINGA_STAGE_DAYS', 30),
+        // Délai par défaut d'une évaluation et d'une révision, en jours.
+        'review_days' => (int) env('TINGA_REVIEW_DAYS', 30),
+        'revision_days' => (int) env('TINGA_REVISION_DAYS', 30),
     ],
 
     // Langues d'article proposées (code => libellé).

@@ -64,6 +64,46 @@ class ReviewAssignment extends Model
         return $query->whereIn('status', [self::STATUS_INVITED, self::STATUS_ACCEPTED, self::STATUS_PENDING, self::STATUS_REMINDED]);
     }
 
+    /** Statuts où l'évaluateur n'a pas encore répondu à l'invitation. */
+    public const AWAITING_RESPONSE = [self::STATUS_INVITED, self::STATUS_PENDING, self::STATUS_REMINDED];
+
+    public function isAwaitingResponse(): bool
+    {
+        return in_array($this->status, self::AWAITING_RESPONSE, true);
+    }
+
+    /** Le dossier est encore ouvert à l'évaluation (étape « En évaluation »). */
+    public function submissionOpen(): bool
+    {
+        return $this->submission->stage === Submission::STAGE_IN_REVIEW;
+    }
+
+    /** Peut rédiger ou envoyer son rapport : invitation acceptée, rapport non rendu, dossier en évaluation. */
+    public function canReview(): bool
+    {
+        return $this->status === self::STATUS_ACCEPTED && $this->submissionOpen();
+    }
+
+    /** Peut télécharger le manuscrit anonymisé : seulement après acceptation. */
+    public function canViewManuscript(): bool
+    {
+        return in_array($this->status, [self::STATUS_ACCEPTED, self::STATUS_DONE], true)
+            && ! in_array($this->submission->stage, [Submission::STAGE_DRAFT, Submission::STAGE_WITHDRAWN], true);
+    }
+
+    /** Rapport attendu (invitation acceptée ou en attente de réponse) et échéance dépassée. */
+    public function isLate(): bool
+    {
+        return $this->due_at !== null && $this->due_at->lt(now()->startOfDay())
+            && in_array($this->status, [self::STATUS_INVITED, self::STATUS_ACCEPTED, self::STATUS_PENDING, self::STATUS_REMINDED], true)
+            && $this->submission->stage === Submission::STAGE_IN_REVIEW;
+    }
+
+    public function statusLabel(): string
+    {
+        return self::STATUSES[$this->status] ?? (string) $this->status;
+    }
+
     public function scopeForReviewer($query, User|int $user)
     {
         return $query->where('reviewer_id', $user instanceof User ? $user->id : $user);
