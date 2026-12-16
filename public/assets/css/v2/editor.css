@@ -1,0 +1,20 @@
+/* Refonte I (#55) : éditeur d'article et numéros. */
+.tg-v2 .tg-ed-banner { border: 1px solid #8a4b0d; background: #fbe3cc; padding: 14px 16px; margin: 0; }
+.tg-v2 .tg-ed-card { background: var(--tg-blanc); border: 1px solid var(--tg-bordure); padding: 20px; margin-bottom: 20px; }
+.tg-v2 .tg-ed-card h2 { font-size: 19px; margin: 0 0 12px; }
+.tg-v2 .tg-ed-tabs { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 16px; padding: 0; }
+.tg-v2 .tg-ed-tabs a { display: inline-block; padding: 6px 12px; border: 1px solid var(--tg-bordure); background: var(--tg-blanc); text-decoration: none; font-size: 14px; }
+.tg-v2 .tg-ed-tabs a[aria-current="page"] { border-color: var(--tg-olive); font-weight: 700; }
+.tg-v2 .tg-ed-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; }
+.tg-v2 .tg-ed-author { border: 1px solid var(--tg-bordure); padding: 12px 14px; margin-bottom: 12px; background: var(--tg-papier); }
+.tg-v2 .tg-ed-author legend { font-weight: 700; padding: 0 6px; }
+.tg-v2 .tg-ed-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
+.tg-v2 .tg-ed-table { width: 100%; border-collapse: collapse; }
+.tg-v2 .tg-ed-table th, .tg-v2 .tg-ed-table td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--tg-bordure); vertical-align: middle; }
+.tg-v2 .tg-ed-num { width: 5em; }
+.tg-v2 .tg-ed-badge { display: inline-block; padding: 2px 8px; border: 1px solid var(--tg-bordure); font-size: 13px; background: var(--tg-blanc); }
+.tg-v2 .tg-ed-badge.is-ok { border-color: var(--tg-olive); }
+.tg-v2 .tg-ed-badge.is-warn { border-color: #8a4b0d; color: #8a4b0d; }
+.tg-v2 .tg-ed-danger { border-top: 3px solid var(--tg-erreur); }
+.tg-v2 .tg-ed-body { white-space: normal; }
+@media (max-width: 640px) { .tg-v2 .tg-ed-grid { grid-template-columns: 1fr; } }

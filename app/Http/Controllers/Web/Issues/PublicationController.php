@@ -36,11 +36,22 @@ class PublicationController extends Controller
             ->sortBy(fn ($a) => [$a->order_in_issue ?: PHP_INT_MAX, Str::lower(Str::ascii((string) $a->title)), $a->id])
             ->values();
 
+        return $this->render($issue, $articles);
+    }
+
+    /**
+     * Rendu de la page d'un numéro. `$preview` (lot I, aperçu de la rédaction) : numéro et articles
+     * non publiés, liens vers l'éditeur plutôt que vers les pages publiques.
+     */
+    public function render(Issue $issue, $articles, bool $preview = false)
+    {
+        $articles = $articles->sortBy(fn ($a) => [$a->order_in_issue ?: PHP_INT_MAX, Str::lower(Str::ascii((string) $a->title)), $a->id])->values();
+
         $n = 0;
-        $toc = $articles->map(function ($a) use (&$n) {
+        $toc = $articles->map(function ($a) use (&$n, $preview) {
             $n++;
             $a->setAttribute('toc_number', $a->order_in_issue ?: $n);
-            $a->setAttribute('toc_pdf', $a->files->first(fn ($f) => str_ends_with(strtolower($f->path ?? ''), '.pdf')));
+            $a->setAttribute('toc_pdf', $preview ? null : $a->files->first(fn ($f) => str_ends_with(strtolower($f->path ?? ''), '.pdf')));
 
             return $a;
         })->groupBy(fn ($a) => $a->discipline?->name ?? 'Sans discipline');
@@ -49,6 +60,7 @@ class PublicationController extends Controller
             'issue' => $issue,
             'groups' => $toc,
             'articleCount' => $articles->count(),
+            'preview' => $preview,
         ]);
     }
 }

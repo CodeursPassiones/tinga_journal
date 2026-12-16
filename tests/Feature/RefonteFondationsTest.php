@@ -294,13 +294,15 @@ class RefonteFondationsTest extends TestCase
         config(['tinga.design_v2' => true]);
         $admin = $this->user('admin');
 
-        // Entrée d'un lot pas encore livré (éditeur d'article, lot I) : masquée tant que sa route n'existe pas.
-        $this->actingAs($admin)->get('/espace')->assertDontSee('Éditeur d\'article', false)->assertDontSee('Éditeur d&#039;article', false);
+        // Lot I livré : les entrées « Éditeur d'article » et « Créer un numéro » sont présentes (leurs routes existent).
+        $this->assertTrue(Route::has('admin.editor.index'));
+        $this->actingAs($admin)->get('/espace')->assertSee('Éditeur d&#039;article', false)->assertSee('Créer un numéro');
 
-        Route::middleware(['web', 'design.v2', 'auth'])->get('/admin/editeur', fn () => 'x')->name('admin.editor.index');
+        // Une route de lot pas encore livré reste masquée.
+        $this->assertNull(\App\Support\Menu::url('admin.lot-inexistant.index'));
+        Route::middleware(['web', 'design.v2', 'auth'])->get('/admin/lot-futur', fn () => 'x')->name('admin.lot-futur.index');
         app('router')->getRoutes()->refreshNameLookups();
-
-        $this->actingAs($admin)->get('/espace')->assertSee('Éditeur d&#039;article', false);
+        $this->assertNotNull(\App\Support\Menu::url('admin.lot-futur.index'));
     }
 
     public function test_cloche_avec_compteur_de_notifications_non_lues(): void
