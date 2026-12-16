@@ -3,6 +3,12 @@
 return [
 
     /*
+    | Nom de la revue affiché dans les courriels (en-tête, pied de page, signature).
+    | Indépendant de APP_NAME (qui peut valoir « Tinga »).
+    */
+    'journal_name' => env('TINGA_JOURNAL_NAME', 'Tɩ́ɩ́ŋá'),
+
+    /*
     | Bascule vers le nouveau design (voir docs/design-v2.md).
     | false = ancien design, strictement inchangé.
     */
