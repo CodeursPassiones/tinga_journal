@@ -31,6 +31,7 @@ class ProtectionDonneesTest extends TestCase
         $this->tmp = sys_get_temp_dir().'/tinga_test_'.uniqid();
         mkdir($this->tmp.'/public/sub', 0777, true);
         config(['filesystems.disks.public.root' => $this->tmp.'/public']);
+        config(['filesystems.disks.local.root' => $this->tmp.'/local']);
     }
 
     protected function tearDown(): void
@@ -142,6 +143,35 @@ class ProtectionDonneesTest extends TestCase
         $this->artisan('tinga:inventaire', ['--save' => $path])->assertSuccessful();
         unlink($this->tmp.'/public/a.pdf');
         $this->artisan('tinga:inventaire', ['--compare' => $path])->assertFailed();
+    }
+
+    public function test_inventaire_compte_tables_refonte_et_manuscrits(): void
+    {
+        mkdir($this->tmp.'/local/submissions/1', 0777, true);
+        file_put_contents($this->tmp.'/local/submissions/1/m.docx', 'x');
+        $path = $this->tmp.'/inv.json';
+
+        $this->artisan('tinga:inventaire', ['--save' => $path])->assertSuccessful();
+
+        $data = json_decode(file_get_contents($path), true);
+        $this->assertSame(0, $data['submissions']);
+        $this->assertSame(0, $data['review_assignments']);
+        $this->assertSame(1, $data['fichiers_soumissions']);
+
+        // Manuscrit perdu : baisse détectée
+        unlink($this->tmp.'/local/submissions/1/m.docx');
+        $this->artisan('tinga:inventaire', ['--compare' => $path])->assertFailed();
+    }
+
+    public function test_inventaire_compare_accepte_les_tables_nouvelles(): void
+    {
+        // Inventaire de référence pris avant la refonte : sans ses tables.
+        $path = $this->tmp.'/inv.json';
+        file_put_contents($path, json_encode(['users' => 0, 'articles' => 0]));
+
+        $this->artisan('tinga:inventaire', ['--compare' => $path])
+            ->expectsOutputToContain('NOUVEAU')
+            ->assertSuccessful();
     }
 
     public function test_inventaire_ne_modifie_pas_la_base(): void

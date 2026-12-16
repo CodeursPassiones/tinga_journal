@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * Inventaire en LECTURE SEULE : nombre de lignes par table et de fichiers publics.
@@ -18,6 +19,17 @@ class TingaInventaire extends Command
     protected $description = 'Compte les lignes des tables clés et les fichiers de storage/app/public (lecture seule)';
 
     private const TABLES = ['articles', 'files', 'users', 'volumes', 'issues', 'disciplines', 'article_users', 'roles'];
+
+    /**
+     * Tables de la refonte (design v2) : comptées seulement si elles existent,
+     * pour que l'inventaire tourne avant comme après leur migration.
+     */
+    private const TABLES_REFONTE = [
+        'submissions', 'submission_files', 'submission_events', 'submission_messages',
+        'review_assignments', 'reviews', 'notifications', 'news', 'events',
+        'event_speakers', 'event_attachments', 'calls', 'documents', 'committees',
+        'committee_members', 'contact_messages', 'journal_settings',
+    ];
 
     public function handle(): int
     {
@@ -43,7 +55,14 @@ class TingaInventaire extends Command
         foreach (self::TABLES as $table) {
             $result[$table] = DB::table($table)->count();
         }
+        foreach (self::TABLES_REFONTE as $table) {
+            if (Schema::hasTable($table)) {
+                $result[$table] = DB::table($table)->count();
+            }
+        }
         $result['fichiers_storage_public'] = $this->compterFichiers(config('filesystems.disks.public.root'));
+        // Manuscrits et rapports déposés (disque privé) : seule copie, hors de storage/app/public.
+        $result['fichiers_soumissions'] = $this->compterFichiers(config('filesystems.disks.local.root').'/submissions');
 
         return $result;
     }
@@ -87,6 +106,10 @@ class TingaInventaire extends Command
                 $baisse = true;
             }
             $rows[] = [$key, $old, $new, ($diff > 0 ? '+' : '').$diff, $diff < 0 ? 'BAISSE' : ''];
+        }
+        // Éléments apparus depuis l'inventaire de référence (ex. tables créées par le déploiement).
+        foreach (array_diff_key($current, $before) as $key => $new) {
+            $rows[] = [$key, '—', $new, '+'.$new, 'NOUVEAU'];
         }
         $this->table(['Élément', 'Avant', 'Après', 'Écart', ''], $rows);
 
