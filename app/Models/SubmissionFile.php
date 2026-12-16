@@ -17,6 +17,8 @@ class SubmissionFile extends Model
     public const TYPE_LETTER = 'letter';
     public const TYPE_REPORT = 'report';
     public const TYPE_OTHER = 'other';
+    public const TYPE_TITLE_PAGE = 'title_page';
+    public const TYPE_SUPPLEMENTARY = 'supplementary';
 
     public const TYPES = [
         self::TYPE_MANUSCRIPT => 'Manuscrit',
@@ -24,6 +26,8 @@ class SubmissionFile extends Model
         self::TYPE_LETTER => 'Lettre d\'accompagnement',
         self::TYPE_REPORT => 'Rapport',
         self::TYPE_OTHER => 'Autre',
+        self::TYPE_TITLE_PAGE => 'Page de titre',
+        self::TYPE_SUPPLEMENTARY => 'Fichier complémentaire',
     ];
 
     protected $table = 'submission_files';
@@ -42,6 +46,18 @@ class SubmissionFile extends Model
         'size' => 'integer',
         'version' => 'integer',
     ];
+
+    /** Taille lisible (« 1,2 Mo »). */
+    public function sizeLabel(): string
+    {
+        $bytes = (int) $this->size;
+
+        return match (true) {
+            $bytes >= 1048576 => number_format($bytes / 1048576, 1, ',', ' ').' Mo',
+            $bytes >= 1024 => number_format($bytes / 1024, 0, ',', ' ').' Ko',
+            default => $bytes.' o',
+        };
+    }
 
     public function submission(): BelongsTo
     {

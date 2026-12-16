@@ -38,16 +38,17 @@ class DashboardController extends Controller
             ];
         }
 
+        $mine = null;
         if ($user->hasRole('author')) {
-            $panels['author'] = [
-                'title' => 'Mes soumissions',
-                'tiles' => [
-                    ['label' => 'Soumissions', 'value' => Submission::ownedBy($user)->count()],
-                    ['label' => 'Action attendue (révisions)', 'value' => Submission::ownedBy($user)->atStage(Submission::STAGE_REVISIONS)->count()],
-                ],
-            ];
+            $counts = Submission::ownedBy($user)->selectRaw('stage, count(*) as n')->groupBy('stage')->pluck('n', 'stage');
+            $tiles = [['label' => 'Brouillons', 'value' => (int) ($counts[Submission::STAGE_DRAFT] ?? 0)]];
+            foreach (Submission::STAGES as $stage => $label) {
+                $tiles[] = ['label' => $label, 'value' => (int) ($counts[$stage] ?? 0)];
+            }
+            $panels['author'] = ['title' => 'Mes soumissions', 'tiles' => $tiles];
+            $mine = Submission::ownedBy($user)->orderByDesc('updated_at')->orderByDesc('id')->limit(5)->get();
         }
 
-        return view('v2.pages.espace.dashboard', compact('panels'));
+        return view('v2.pages.espace.dashboard', compact('panels', 'mine'));
     }
 }
