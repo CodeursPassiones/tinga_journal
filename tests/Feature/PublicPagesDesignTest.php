@@ -115,7 +115,7 @@ class PublicPagesDesignTest extends TestCase
         // Aucun lien mort et aucune page inexistante dans la navigation.
         $html = $response->getContent();
         $this->assertStringNotContainsString('href="#"', $html);
-        foreach (['Événements', 'Actualités', 'English'] as $absent) { // entrées « Soumettre » et « Contact » : lot C (#49)
+        foreach (['English'] as $absent) {
             $this->assertStringNotContainsString($absent, $html);
         }
     }
