@@ -130,7 +130,7 @@
             <ul class="tg-sb-files">
                 @foreach ($files as $f)
                     <li><a href="{{ route('espace.submissions.files.download', $f) }}">{{ $f->original_name }}</a>
-                        <small>{{ \App\Models\SubmissionFile::TYPES[$f->type] ?? $f->type }} · version {{ $f->version }} · {{ $f->sizeLabel() }} · {{ $f->created_at->translatedFormat($dayFmt) }}</small></li>
+                        <small>{{ \App\Models\SubmissionFile::TYPES[$f->type] ?? $f->type }} · {{ $f->versionLabel() ?? "version ".$f->version }} · {{ $f->sizeLabel() }} · {{ $f->created_at->translatedFormat($dayFmt) }}</small></li>
                 @endforeach
             </ul>
         @endif
