@@ -4,11 +4,11 @@
 
 @lang('Message de la rédaction :')
 
-{{ $messageText }}
+{!! $messageText !!}
 
 @lang('Vous pouvez consulter votre dossier à l\'adresse suivante :')
 
-{{ $url }}
+{!! $url !!}
 
 --
 @lang('La rédaction de Tɩ́ɩ́ŋá')

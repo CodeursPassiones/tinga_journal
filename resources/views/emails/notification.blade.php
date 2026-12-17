@@ -1,11 +1,11 @@
 {!! $firstname ? __('Bonjour :name,', ['name' => $firstname]) : __('Bonjour,') !!}
 
-{{ $body }}
+{!! $body !!}
 @if ($url)
 
 @lang('Page concernée :')
 
-{{ $url }}
+{!! $url !!}
 @endif
 
 @lang('Vous pouvez choisir les notifications reçues par courriel dans « Mon compte » de votre espace.')
