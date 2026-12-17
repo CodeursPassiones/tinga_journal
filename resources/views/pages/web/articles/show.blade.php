@@ -103,19 +103,23 @@
                             <ul class="sj-downloadprint">
 
 
-                                @auth
+                                @hasanyrole("admin|manager")
 
                                     @switch($article->status)
                                         @case('PUBLISHED')
-                                            <li><a href="{{ route('admin.articles.hide', $article->id) }}" class="sj-action-link"><i
-                                                        class="fa fa-eye-slash"></i><span>Cacher</span></a></li>
+                                            <li><form method="POST" action="{{ route('admin.articles.hide', $article->id) }}"
+                                                    onsubmit="return confirm('Dépublier cet article ?')">
+                                                    @csrf
+                                                    <button type="submit" class="sj-action-link btn btn-link p-0"><i
+                                                        class="fa fa-eye-slash"></i><span>Cacher</span></button>
+                                                </form></li>
                                         @break
 
                                         @default
                                             {{-- <li><a href="#" class="sj-action-link"><i
                                                         class="fa fa-ban"></i><span>Archiver</span></a></li> --}}
                                     @endswitch
-                                @endauth
+                                @endhasanyrole
 
                                 {{-- <li><a href="#" class="sj-action-link"><i
                                             class="fa fa-download"></i><span>Télécharger</span></a></li> --}}

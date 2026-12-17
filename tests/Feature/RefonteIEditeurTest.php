@@ -682,8 +682,8 @@ class RefonteIEditeurTest extends TestCase
         $this->actingAs($admin)->get(route('admin.articles.list', 'DRAFT'))->assertOk();
         $this->get(route('admin.volumes.list'))->assertOk();
         $this->get(route('admin.issues.list', $this->volume->id))->assertOk();
-        // La publication v1 d'un article reste inchangée (GET publish).
-        $this->get(route('admin.articles.publish', $article->id));
+        // La publication v1 d'un article reste inchangée (POST publish, issue #39).
+        $this->post(route('admin.articles.publish', $article->id));
         $this->assertSame('PUBLISHED', $article->fresh()->status);
         // Les numéros existants sont « published » par défaut (colonne par défaut du lot 0).
         $legacy = Issue::create(['title' => 'Legacy', 'publication_date' => '2020-01-01', 'volume_id' => $this->volume->id, 'description' => 'i']);
