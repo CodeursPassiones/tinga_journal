@@ -225,6 +225,7 @@ class ArticleAdminController extends Controller
                     $file = File::find($fileId);
                     if ($file) {
                         Storage::delete($file->path); // Supprimer le fichier PDF du stockage
+                        $file->deletePrivateCopy(); // Copie privée éventuelle
                         $file->delete(); // Supprimer l'entrée dans la base de données
                     }
                 }
@@ -236,14 +237,15 @@ class ArticleAdminController extends Controller
                     // Générer un nom de fichier unique en conservant l'extension
                     $filename = Str::slug(pathinfo($pdfFile->getClientOriginalName(), PATHINFO_FILENAME)).'_'.uniqid().'.'.$pdfFile->getClientOriginalExtension();
 
-                    // Sauvegarder le fichier dans le dossier public
-                    $pdfPath = $pdfFile->storeAs('files/articles', $filename, 'public');
+                    // Sauvegarder le fichier sur le disque privé (storage/app/articles/pdf), servi par web.files.download
+                    $stored = File::storePrivatePdf($pdfFile, $filename);
 
                     // Créer une nouvelle entrée pour chaque fichier téléchargé
                     File::create([
                         'mime_type' => $pdfFile->getMimeType(),
-                        'path' => Storage::url($pdfPath),
-                        'url' => '/public/'.$pdfPath, // Générer l'URL publique
+                        'path' => $stored['path'],
+                        'url' => $stored['url'],
+                        'private_path' => $stored['private_path'],
                         'name' => $pdfFile->getClientOriginalName(),
                         'description' => $request->input('description', ''), // Description facultative
                         'article_id' => $article->id,

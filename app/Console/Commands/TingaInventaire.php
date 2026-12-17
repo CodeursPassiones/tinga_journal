@@ -63,6 +63,8 @@ class TingaInventaire extends Command
         $result['fichiers_storage_public'] = $this->compterFichiers(config('filesystems.disks.public.root'));
         // Manuscrits et rapports déposés (disque privé) : seule copie, hors de storage/app/public.
         $result['fichiers_soumissions'] = $this->compterFichiers(config('filesystems.disks.local.root').'/submissions');
+        // PDF d'articles sur le disque privé (#43).
+        $result['fichiers_pdf_prives'] = $this->compterFichiers(\Illuminate\Support\Facades\Storage::disk('local')->path('articles/pdf'));
 
         return $result;
     }
