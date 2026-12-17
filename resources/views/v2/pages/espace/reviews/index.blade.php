@@ -9,6 +9,7 @@
     <p class="tg-ad-lead">@lang('Évaluation en double aveugle : l\'identité des auteurs ne vous est jamais communiquée.')</p>
 
     @php
+        $multiRound = collect($invitations)->merge($todo)->merge($done)->merge($declined)->groupBy('submission_id')->filter(fn ($g) => $g->pluck('round')->unique()->count() > 1)->keys();
         $groups = [
             [__('Invitations en attente'), $invitations, __('Aucune invitation en attente.')],
             [__('Évaluations à rendre'), $todo, __('Aucune évaluation à rendre.')],
@@ -32,7 +33,7 @@
                         @foreach ($items as $a)
                             <tr>
                                 <td class="tg-sb-mat">{{ $a->submission->matricule }}</td>
-                                <td><a href="{{ route('espace.reviews.show', $a) }}">{{ $a->submission->title }}</a></td>
+                                <td><a href="{{ route('espace.reviews.show', $a) }}">{{ $a->submission->title }}</a>@if ($multiRound->contains($a->submission_id)) <span class="tg-st tg-st-grey">{{ __('Tour :n', ['n' => $a->round]) }}</span>@endif</td>
                                 <td>{{ $a->due_at?->translatedFormat('j F Y') ?? '-' }}@if ($a->isLate()) <span class="tg-wf-days is-late">@lang('En retard')</span>@endif</td>
                                 <td><span class="tg-st tg-st-blue">{{ $a->statusLabel() }}</span></td>
                             </tr>

@@ -1022,5 +1022,8 @@
     "Évaluation annulée : article retiré": "Review cancelled: article withdrawn",
     "L'article :ref a été retiré par son auteur : vous n'avez plus à l'évaluer.": "Article :ref has been withdrawn by its author: you no longer need to review it.",
     "Cette soumission a été retirée : vous ne pouvez plus écrire à la rédaction.": "This submission has been withdrawn: you can no longer write to the editorial team.",
-    "Ce dossier a été retiré : vous n'avez plus à l'évaluer.": "This submission has been withdrawn: you no longer need to review it."
+    "Ce dossier a été retiré : vous n'avez plus à l'évaluer.": "This submission has been withdrawn: you no longer need to review it.",
+    "Tour :n": "Round :n",
+    "Version :n (originale)": "Version :n (original)",
+    "Version :n (révisée)": "Version :n (revised)"
 }

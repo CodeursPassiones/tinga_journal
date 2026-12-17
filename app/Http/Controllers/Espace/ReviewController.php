@@ -13,6 +13,8 @@ use App\Support\SubmissionWorkflow;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\MessageBag;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 
 /**
@@ -118,7 +120,22 @@ class ReviewController extends Controller
             'grid.*.between' => __('Chaque critère est noté de 1 à 5.'),
             'grid.*.integer' => __('Chaque critère est noté de 1 à 5.'),
         ];
-        $data = $request->validate($rules, $messages);
+        $validator = Validator::make($request->all(), $rules, $messages);
+        if ($validator->fails()) {
+            // Un seul message pour toute la grille (et non un par critère, répété).
+            $errors = $validator->errors();
+            $bag = new MessageBag();
+            foreach ($errors->messages() as $field => $msgs) {
+                $key = str_starts_with($field, 'grid.') ? 'grid' : $field;
+                foreach ($msgs as $m) {
+                    if (! in_array($m, $bag->get($key), true)) {
+                        $bag->add($key, $m);
+                    }
+                }
+            }
+            return $this->back($assignment)->withErrors($bag)->withInput();
+        }
+        $data = $validator->validated();
 
         $grid = collect(Review::CRITERIA)->keys()->mapWithKeys(fn ($k) => [$k => isset($data['grid'][$k]) ? (int) $data['grid'][$k] : null])->all();
         $complete = ! in_array(null, $grid, true);

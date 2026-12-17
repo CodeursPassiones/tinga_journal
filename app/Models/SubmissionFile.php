@@ -47,6 +47,17 @@ class SubmissionFile extends Model
         'version' => 'integer',
     ];
 
+    /** « Version 1 (originale) » / « Version 2 (révisée) » pour les manuscrits ; null pour les autres fichiers. */
+    public function versionLabel(): ?string
+    {
+        if (! in_array($this->type, [self::TYPE_MANUSCRIPT, self::TYPE_REVISION], true)) {
+            return null;
+        }
+        $v = max(1, (int) $this->version);
+
+        return __($v === 1 ? 'Version :n (originale)' : 'Version :n (révisée)', ['n' => $v]);
+    }
+
     /** Taille lisible (« 1,2 Mo »). */
     public function sizeLabel(): string
     {
