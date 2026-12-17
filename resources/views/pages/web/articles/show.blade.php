@@ -134,7 +134,7 @@
                                 </h3>
                                 <h5 style="text-align: center">
                                     @foreach ($article->files as $file)
-                                        <li><a href="{{ asset($file->path) }}" download class="sj-file-link"><i
+                                        <li><a href="{{ route('web.files.download', $file->id) }}" download class="sj-file-link"><i
                                                     class="fa fa-download"></i>
                                                 {{ $file->name }}</a></li>
                                     @endforeach

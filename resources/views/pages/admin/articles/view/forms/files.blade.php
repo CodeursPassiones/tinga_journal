@@ -60,7 +60,7 @@
                                         <li class="list-group-item d-flex justify-content-between align-items-center">
 
                                             <i class="fa fa-file"></i>
-                                            <a href="{{ asset($file->path) }}" target="_blank">{{ $file->name }}</a>
+                                            <a href="{{ route('web.files.download', ['file' => $file->id, 'inline' => 1]) }}" target="_blank">{{ $file->name }}</a>
                                             <label class="form-check-label">
                                                 <input type="checkbox" name="delete_files[]" value="{{ $file->id }}"
                                                     class="form-check-input">
