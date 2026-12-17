@@ -118,6 +118,10 @@ class SubmissionRevisionController extends Controller
     {
         $this->authorizeOwner($submission);
         abort_if($submission->isDraft(), 404);
+        if ($submission->stage === Submission::STAGE_WITHDRAWN) {
+            return redirect()->route('espace.submissions.show', $submission)
+                ->withErrors(['locked' => __('Cette soumission a été retirée : vous ne pouvez plus écrire à la rédaction.')]);
+        }
         $data = $request->validate(['text' => ['required', 'string', 'max:5000']], ['text.required' => __('Écrivez votre message.')]);
 
         $submission->messages()->create(['thread' => SubmissionMessage::THREAD_AUTHOR, 'user_id' => auth()->id(), 'text' => trim($data['text'])]);

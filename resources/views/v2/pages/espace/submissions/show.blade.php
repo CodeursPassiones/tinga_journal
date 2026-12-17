@@ -90,6 +90,7 @@
             'action' => route('espace.submissions.messages', $submission),
             'fieldId' => 'au-msg',
             'legend' => __('Votre message à la rédaction'),
+            'closed' => $submission->stage === 'withdrawn',
         ])
     </section>
 

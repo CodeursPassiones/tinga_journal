@@ -20,13 +20,13 @@ use App\Models\User;
  * Seule la rédaction voit les deux identités.
  *
  * Événements : submission_received, stage_changed, decision, reviewer_invited, reviewer_reminded, reviewer_responded,
- * review_submitted, revisions_submitted, message_posted.
+ * review_submitted, revisions_submitted, message_posted, submission_withdrawn.
  */
 class EditorialMailer
 {
     public const EVENTS = [
         'submission_received', 'reviewer_invited', 'reviewer_reminded', 'reviewer_responded', 'review_submitted',
-        'decision', 'stage_changed', 'revisions_submitted', 'message_posted',
+        'decision', 'stage_changed', 'revisions_submitted', 'message_posted', 'submission_withdrawn',
     ];
 
     /** @param  array<string,mixed>  $context */
@@ -43,6 +43,7 @@ class EditorialMailer
                 'review_submitted' => self::reviewSubmitted($submission, $context['assignment']),
                 'revisions_submitted' => self::revisionsSubmitted($submission, (int) ($context['version'] ?? 0)),
                 'message_posted' => self::messagePosted($submission, $context),
+                'submission_withdrawn' => self::submissionWithdrawn($submission),
                 default => null,
             };
         } catch (\Throwable $e) {
@@ -99,11 +100,42 @@ class EditorialMailer
             self::staffUrl($s), false, ['submission_id' => $s->id]);
     }
 
+    /** Retrait par l'auteur : avis à la rédaction, et information des évaluateurs dont l'évaluation est en cours. */
+    private static function submissionWithdrawn(Submission $s): void
+    {
+        $s->loadMissing('author');
+        self::toStaff('submission_withdrawn', fn () => __('Soumission retirée par l\'auteur'),
+            fn () => __(':name a retiré la soumission :ref.', ['name' => $s->author->fullName(), 'ref' => self::ref($s)]),
+            self::staffUrl($s), true, ['submission_id' => $s->id]);
+        self::reviewersWithdrawn($s);
+    }
+
+    /** Évaluateurs invités ou ayant accepté sans rapport rendu : ils n'ont plus à évaluer. */
+    private static function reviewersWithdrawn(Submission $s): void
+    {
+        // Double aveugle : matricule et titre seulement.
+        $assignments = $s->assignments()->with('reviewer')
+            ->whereIn('status', [ReviewAssignment::STATUS_INVITED, ReviewAssignment::STATUS_ACCEPTED, ReviewAssignment::STATUS_PENDING, ReviewAssignment::STATUS_REMINDED])
+            ->get();
+        foreach ($assignments as $assignment) {
+            if (! $assignment->reviewer) {
+                continue;
+            }
+            Notifier::send($assignment->reviewer, 'invitations', 'submission_withdrawn', fn () => __('Évaluation annulée : article retiré'),
+                fn () => __('L\'article :ref a été retiré par son auteur : vous n\'avez plus à l\'évaluer.', ['ref' => self::ref($s)]),
+                self::reviewerUrl($assignment), null, true, null, ['submission_id' => $s->id, 'assignment_id' => $assignment->id]);
+        }
+    }
+
     private static function stageChanged(Submission $s, string $stage): void
     {
         $s->loadMissing('author');
         if (! in_array($stage, [Submission::STAGE_IN_REVIEW, Submission::STAGE_WITHDRAWN], true)) {
             return;
+        }
+        if ($stage === Submission::STAGE_WITHDRAWN) {
+            // Retrait par la rédaction : l'auteur est prévenu ci-dessous, les évaluateurs en cours ici.
+            self::reviewersWithdrawn($s);
         }
         $title = fn () => $stage === Submission::STAGE_IN_REVIEW ? __('Votre article est en évaluation') : __('Soumission retirée');
         $body = fn () => $stage === Submission::STAGE_IN_REVIEW

@@ -10,6 +10,7 @@
         <p class="tg-ad-empty">@lang('Aucun message pour le moment.')</p>
     @endforelse
 </div>
+@unless (! empty($closed))
 <form method="post" action="{{ $action }}" class="tg-wf-form">
     @csrf
     <div class="tg-field">
@@ -18,3 +19,4 @@
     </div>
     <button class="tg-btn tg-btn-primary tg-btn-sm" type="submit">@lang('Envoyer')</button>
 </form>
+@endunless

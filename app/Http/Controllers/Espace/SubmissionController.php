@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Call;
 use App\Models\Discipline;
 use App\Models\Submission;
+use App\Support\EditorialMailer;
 use App\Models\SubmissionEvent;
 use App\Models\SubmissionFile;
 use App\Rules\Orcid;
@@ -437,6 +438,7 @@ class SubmissionController extends Controller
             'user_id' => auth()->id(),
             'data' => ['stage' => Submission::STAGE_WITHDRAWN],
         ]);
+        EditorialMailer::notify('submission_withdrawn', $submission);
 
         return redirect()->route('espace.submissions.show', $submission)->with('success', __('Votre soumission a été retirée.'));
     }

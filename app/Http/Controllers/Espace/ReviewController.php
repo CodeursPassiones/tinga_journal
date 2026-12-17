@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Espace;
 use App\Http\Controllers\Controller;
 use App\Models\Review;
 use App\Models\ReviewAssignment;
+use App\Models\Submission;
 use App\Models\SubmissionFile;
 use App\Models\SubmissionMessage;
 use App\Support\EditorialMailer;
@@ -62,6 +63,9 @@ class ReviewController extends Controller
     public function respond(Request $request, ReviewAssignment $assignment): RedirectResponse
     {
         $this->authorizeReviewer($assignment);
+        if ($assignment->submission->stage === Submission::STAGE_WITHDRAWN) {
+            return $this->back($assignment)->withErrors(['answer' => __('Ce dossier a été retiré : vous n\'avez plus à l\'évaluer.')]);
+        }
         $data = $request->validate([
             'answer' => ['required', Rule::in(['accept', 'decline'])],
             'reason' => ['nullable', 'required_if:answer,decline', 'string', 'max:2000'],
@@ -87,6 +91,9 @@ class ReviewController extends Controller
     public function save(Request $request, ReviewAssignment $assignment): RedirectResponse
     {
         $this->authorizeReviewer($assignment);
+        if ($assignment->submission->stage === Submission::STAGE_WITHDRAWN) {
+            return $this->back($assignment)->withErrors(['review' => __('Ce dossier a été retiré : vous n\'avez plus à l\'évaluer.')]);
+        }
         if (! $assignment->canReview() || $assignment->review?->submitted_at) {
             return $this->back($assignment)->withErrors(['review' => __('Ce rapport ne peut plus être modifié.')]);
         }
@@ -160,6 +167,9 @@ class ReviewController extends Controller
     public function message(Request $request, ReviewAssignment $assignment): RedirectResponse
     {
         $this->authorizeReviewer($assignment);
+        if ($assignment->submission->stage === Submission::STAGE_WITHDRAWN) {
+            return $this->back($assignment)->withErrors(['text' => __('Ce dossier a été retiré : vous n\'avez plus à l\'évaluer.')]);
+        }
         if ($assignment->status === ReviewAssignment::STATUS_DECLINED) {
             return $this->back($assignment)->withErrors(['text' => __('Vous avez décliné cette invitation.')]);
         }
