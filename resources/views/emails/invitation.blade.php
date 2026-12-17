@@ -4,7 +4,7 @@
 
 @lang('Pour activer votre compte, choisissez votre mot de passe et acceptez les conditions d\'utilisation à l\'adresse suivante (lien valable 7 jours) :')
 
-{{ $url }}
+{!! $url !!}
 
 @lang('Si vous n\'attendiez pas cette invitation, ignorez ce message.')
 
