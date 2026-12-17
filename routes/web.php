@@ -78,6 +78,10 @@ Route::prefix('/web')->group(function () {
     });
 });
 
+// Compatibilité des anciennes URL publiques des PDF (voir public/.htaccess et FileWebController::legacy).
+Route::get('/storage/files/articles/{name}', [FileWebController::class, 'legacy'])
+    ->where('name', '[^/]+')->name('web.files.legacy');
+
 Route::group(['middleware' => 'guest'], function () {
     /*
      * Auth

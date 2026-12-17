@@ -40,6 +40,7 @@ class RefonteIEditeurTest extends TestCase
         $this->seed(RoleSeeder::class);
         config(['tinga.design_v2' => true, 'tinga.doi_prefix' => '']);
         Storage::fake('public');
+        Storage::fake('local');
         $journal = Journal::create(['title' => 'Tɩ́ɩ́ŋá', 'description' => 'R', 'issn' => '3078-3992', 'logo_path' => 'x.png']);
         $this->discipline = Discipline::create(['name' => 'Linguistique', 'description' => 'd', 'journal_id' => $journal->id]);
         $this->volume = Volume::create(['title' => 'Volume 2', 'year' => 2026, 'description' => 'v', 'journal_id' => $journal->id]);
@@ -239,8 +240,10 @@ class RefonteIEditeurTest extends TestCase
         $this->assertSame($article->id, $file->article_id);
         $this->assertSame('application/pdf', $file->mime_type);
         $this->assertStringStartsWith('/storage/files/articles/mon-article_', $file->path);
-        $this->assertStringStartsWith('/public/files/articles/', $file->url);
-        Storage::disk('public')->assertExists(Str::after($file->path, '/storage/'));
+        // #43 : PDF sur le disque privé, aucun fichier public derrière path.
+        $this->assertStringStartsWith('articles/pdf/mon-article_', $file->private_path);
+        Storage::disk('local')->assertExists($file->private_path);
+        Storage::disk('public')->assertMissing(Str::after($file->path, '/storage/'));
 
         // Brouillon : le téléchargement public est refusé (404), même pour un invité ou un auteur.
         auth()->logout();
@@ -248,15 +251,15 @@ class RefonteIEditeurTest extends TestCase
         $this->actingAs($this->user('author'))->get(route('web.files.download', $file->id))->assertNotFound();
 
         // Remplacement : l'ancien fichier est retiré.
-        $old = Str::after($file->path, '/storage/');
+        $old = $file->private_path;
         $this->actingAs($admin)->post($url, $payload + ['pdf' => $this->pdf('nouveau.pdf')])->assertSessionHasNoErrors();
-        Storage::disk('public')->assertMissing($old);
+        Storage::disk('local')->assertMissing($old);
         $this->assertSame(1, File::count());
 
-        // Après publication : plus de 404 (le fichier physique de test est absent du disque par défaut : redirection).
+        // Après publication : plus de 404 (le fichier est servi depuis le disque privé).
         $article->update(['status' => 'PUBLISHED', 'state' => 'VALID']);
         auth()->logout();
-        $this->assertNotSame(404, $this->get(route('web.files.download', File::first()->id))->getStatusCode());
+        $this->get(route('web.files.download', File::first()->id))->assertOk();
     }
 
     public function test_un_brouillon_issu_d_une_soumission_s_ouvre_et_se_modifie(): void

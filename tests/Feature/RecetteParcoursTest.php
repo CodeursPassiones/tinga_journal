@@ -141,7 +141,8 @@ class RecetteParcoursTest extends TestCase
             'name' => 'absent.pdf', 'description' => 'x', 'article_id' => $article->id,
         ]);
 
-        $this->get(route('web.files.download', $file->id))->assertRedirect();
+        // #43 : fichier introuvable = 404 propre (plus de redirection arrière).
+        $this->get(route('web.files.download', $file->id))->assertNotFound();
     }
 
     private function articleAvecFichier(string $status, string $state, string $nom): array

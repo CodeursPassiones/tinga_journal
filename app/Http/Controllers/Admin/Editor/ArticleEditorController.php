@@ -278,7 +278,7 @@ class ArticleEditorController extends Controller
         return $user;
     }
 
-    /** PDF dans le disque public (comme l'administration v1) : lu par `web.files.download`, public seulement une fois l'article publié. */
+    /** PDF sur le disque privé (storage/app/articles/pdf) : servi par `web.files.download`, public seulement une fois l'article publié. */
     private function syncPdf(ArticleEditorRequest $request, Article $article): void
     {
         $article->loadMissing('files');
@@ -287,11 +287,12 @@ class ArticleEditorController extends Controller
         if ($request->hasFile('pdf')) {
             $upload = $request->file('pdf');
             $name = Str::slug(pathinfo($upload->getClientOriginalName(), PATHINFO_FILENAME)) ?: 'article';
-            $stored = $upload->storeAs('files/articles', $name.'_'.uniqid().'.pdf', 'public');
+            $stored = File::storePrivatePdf($upload, $name.'_'.uniqid().'.pdf');
             File::create([
                 'mime_type' => 'application/pdf',
-                'path' => Storage::url($stored),
-                'url' => '/public/'.$stored,
+                'path' => $stored['path'],
+                'url' => $stored['url'],
+                'private_path' => $stored['private_path'],
                 'name' => $upload->getClientOriginalName(),
                 'description' => '',
                 'article_id' => $article->id,
@@ -309,6 +310,7 @@ class ArticleEditorController extends Controller
     /** Supprime le fichier physique seulement s'il se trouve dans le dossier géré par l'éditeur. */
     private function deleteStoredFile(File $file): void
     {
+        $file->deletePrivateCopy();
         $relative = Str::after((string) $file->path, '/storage/');
         if (str_starts_with((string) $file->path, '/storage/files/articles/') && ! str_contains($relative, '..')) {
             Storage::disk('public')->delete($relative);

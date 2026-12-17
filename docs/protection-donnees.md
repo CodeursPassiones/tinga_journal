@@ -46,3 +46,28 @@ php artisan tinga:mots-de-passe-par-defaut
 Affiche seulement l'id et les rôles des comptes concernés (jamais de hash), code de sortie non nul s'il y en a. Tout compte listé doit recevoir un nouveau mot de passe. Dans le code, tout `User::create` doit fournir un mot de passe explicite (haché, ou aléatoire).
 
 Le compte `admin@revue-tinga.com` créé par les seeders de développement : un ancien mot de passe en clair figure dans l'historique git. Le mot de passe du compte de production doit être différent et changé s'il était identique. `DatabaseDevSeeder` lit désormais `SEED_ADMIN_PASSWORD` (ou génère un mot de passe aléatoire affiché une fois).
+
+## 6. PDF des articles sur disque privé (issue #43)
+
+Les PDF d'articles ne doivent plus être servis directement par le serveur web : ils sont lus par PHP via `web.files.download` (404 pour le public tant que l'article n'est pas publié). Les nouveaux téléversements vont dans `storage/app/articles/pdf/` (colonne `files.private_path`). Pour les nouveaux fichiers, `path` vaut `/storage/files/articles/<nom>` et `url` `/private/articles/pdf/<nom>` : ce sont des clés historiques (NOT NULL) **sans fichier public derrière** ; `path` sert aussi à retrouver le fichier depuis l'ancienne URL (route `web.files.legacy`, redirection 301 vers le téléchargement si l'article est publié, 404 sinon).
+
+### Mise en production
+
+1. Sauvegarde : `scripts/backup.sh` (archive déjà tout `storage/app`, donc aussi `storage/app/articles/pdf`). Vérifier le dump (`docs/sauvegarde-restauration.md`).
+2. `php artisan tinga:inventaire --save=/chemin/hors-depot/avant.json`
+3. Déployer le code, puis `php artisan migrate --force` (migration additive : colonne `files.private_path` nullable).
+4. `php artisan tinga:pdf-prive --dry-run` : lit le rapport (copiés, déjà faits, fichiers publics manquants, erreurs).
+5. `php artisan tinga:pdf-prive` : copie chaque PDF public vers `storage/app/articles/pdf/`, vérifie le sha256, puis seulement renseigne `private_path`. **Ne supprime et ne déplace rien.** Idempotente ; code de sortie non nul en cas d'erreur (ex. fichier cible déjà présent avec un contenu différent : jamais écrasé).
+6. `php artisan tinga:inventaire --compare=/chemin/hors-depot/avant.json` : aucune baisse ; `fichiers_pdf_prives` apparaît (nombre de PDF copiés).
+7. Bloquer l'URL directe : la règle `RewriteRule ^storage/files/articles/ index.php [L]` de `public/.htaccess` (Apache) est déployée avec le code. **Nginx** (à ajouter au `server`, avant le `location ~ \.php$` / `location /` générique) :
+   ```nginx
+   location ^~ /storage/files/articles/ {
+       try_files /index.php?$query_string;
+   }
+   ```
+   (ou `rewrite ^ /index.php last;`). Recharger nginx.
+8. Tester : un PDF d'article publié (téléchargement OK, et l'ancienne URL `/storage/files/articles/...` redirige en 301) ; un PDF d'article non publié (visiteur : 404 sur les deux URL ; admin : OK).
+
+### Retour arrière
+
+Les fichiers publics d'origine sont intacts. Retirer la règle `.htaccess` (ou le `location` nginx) rend l'ancienne URL directe de nouveau servie. La colonne `private_path` peut rester (inoffensive). Les PDF téléversés après le déploiement n'existent que dans `storage/app/articles/pdf/` : les recopier dans `storage/app/public/files/articles/` (même nom) avant de revenir à une version du code qui ne connaît pas `private_path`.

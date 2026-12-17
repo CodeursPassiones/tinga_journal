@@ -10,7 +10,7 @@ Règles générales de protection des données et inventaire avant/après déplo
 | Élément | Où | Pourquoi |
 |---|---|---|
 | Base PostgreSQL | base `DB_DATABASE` du `.env` | articles, volumes, numéros, disciplines, comptes, rôles |
-| Fichiers téléversés | `storage/app/` (dont `storage/app/public/files/articles` pour les PDF et `storage/app/public/images/articles` pour les images) | les PDF publiés n'existent nulle part ailleurs |
+| Fichiers téléversés | `storage/app/` (dont `storage/app/public/files/articles` pour les PDF et `storage/app/public/images/articles` pour les images) | les PDF publiés n'existent nulle part ailleurs ; les PDF téléversés depuis l'issue #43 sont dans `storage/app/articles/pdf` (privé), couvert par la même archive |
 | Manuscrits (refonte) | `storage/app/submissions/` (disque privé, hors `public/`) | manuscrits, versions révisées et fichiers des évaluateurs : seule copie |
 | Configuration | `.env` | `APP_KEY` (sessions, données chiffrées), accès base, e-mail |
 | Version du code | commit git en prod | pour redéployer exactement la même version |
