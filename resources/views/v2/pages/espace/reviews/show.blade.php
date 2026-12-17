@@ -32,6 +32,10 @@
         </dl>
     </section>
 
+    @if ($submission->stage === 'withdrawn')
+        <p class="tg-ad-lead" role="status">@lang('Ce dossier a été retiré : vous n\'avez plus à l\'évaluer.')</p>
+    @endif
+
     @if ($assignment->isAwaitingResponse() && $assignment->submissionOpen())
         <section class="tg-wf-card" aria-labelledby="rv-answer">
             <h2 id="rv-answer">@lang('Votre réponse à l\'invitation')</h2>
@@ -121,6 +125,7 @@
                 'action' => route('espace.reviews.messages', $assignment),
                 'fieldId' => 'rv-msg',
                 'legend' => __('Message à la rédaction'),
+                'closed' => $submission->stage === 'withdrawn',
             ])
         </section>
     @endif
