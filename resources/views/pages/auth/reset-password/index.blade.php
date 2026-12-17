@@ -1,6 +1,6 @@
 @extends('pages.auth.base')
 @section('banner')
-    <x-banner title="'Changer Mot De Passe" main="Change Password" />
+    <x-banner title="Changer le mot de passe" main="Changer le mot de passe" />
 @endsection
 @section('guest-content')
     <div id="sj-content" class="sj-content">

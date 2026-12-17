@@ -35,7 +35,7 @@
                                      <input id="sj-a{{ $role->id }}" type="radio" name="role"
                                          value="{{ $role->name }}" />
                                      <label for="sj-a{{ $role->id }}">
-                                         {{ $role->name }}
+                                         {{ __(\App\Models\User::ROLE_LABELS[$role->name] ?? $role->name) }}
 
                                      </label>
                                  </span>

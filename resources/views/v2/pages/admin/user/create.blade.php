@@ -31,7 +31,7 @@
                     @foreach ($roles as $role)
                         <label for="sj-a{{ $role->id }}">
                             <input id="sj-a{{ $role->id }}" type="radio" name="role" value="{{ $role->name }}">
-                            {{ $role->name }}
+                            {{ __(\App\Models\User::ROLE_LABELS[$role->name] ?? $role->name) }}
                         </label>
                     @endforeach
                 </fieldset>

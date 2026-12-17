@@ -61,7 +61,7 @@ class DisciplineAdminController extends Controller
                 'description' => $request->input('description', ''),
             ]);
 
-            return response()->json(['message' => "La discipline {$discipline->name} a été ajouter avec succès", 'ok' => true]);
+            return response()->json(['message' => "La discipline {$discipline->name} a été ajoutée avec succès", 'ok' => true]);
         } catch (\Exception $e) {
             return response()->json(['ok' => false, 'message' => $e->getMessage()]);
             // return response()->json(['ok' => false, 'message' => 'Une erreur s\'est produite. Veuillez réessayer.']);
@@ -86,7 +86,7 @@ class DisciplineAdminController extends Controller
                 'description' => $request->input('description', ''),
             ]);
 
-            return response()->json(['message' => 'La discipline  a été mis à jour avec succès', 'ok' => true]);
+            return response()->json(['message' => 'La discipline a été mise à jour avec succès', 'ok' => true]);
         } catch (\Exception $e) {
             // return response()->json(['ok' => false, 'message' => $e->getMessage()]);
             return response()->json(['ok' => false, 'message' => 'Une erreur s\'est produite. Veuillez réessayer.']);
@@ -104,12 +104,12 @@ class DisciplineAdminController extends Controller
             $disciplineHasArticle = Article::where('discipline_id', $discipline_id)->exists();
 
             if ($disciplineHasArticle) {
-                return response()->json(['ok' => false, 'message' => 'La discipline est associé à des articles et ne peut pas être supprimé.']);
+                return response()->json(['ok' => false, 'message' => 'La discipline est associée à des articles et ne peut pas être supprimée.']);
             }
 
             DB::table('disciplines')->where('id', $discipline_id)->delete();
 
-            return response()->json(['ok' => true, 'message' => 'La discipline a été supprimé avec succès.']);
+            return response()->json(['ok' => true, 'message' => 'La discipline a été supprimée avec succès.']);
         } catch (\Throwable $th) {
             return response()->json(['ok' => false, 'message' => $th->getMessage()]);
         }

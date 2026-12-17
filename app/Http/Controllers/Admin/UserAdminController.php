@@ -181,7 +181,7 @@ class UserAdminController extends Controller
             //     return response()->json(['message' => __('Une erreur est survenue'), 'ok' => false]);
             // }
 
-            return response()->json(['ok' => true, 'message' => 'Utilisateur Mis à jour avec succès !'], 200);
+            return response()->json(['ok' => true, 'message' => 'Utilisateur mis à jour avec succès !'], 200);
         } catch (\Exception $e) {
             // return response()->json(['ok' => false, 'message' => 'Une erreur s\'est produite. Veuillez réessayer.']);
             return response()->json(['ok' => false, 'message' => $e->getMessage()]);
@@ -234,7 +234,7 @@ class UserAdminController extends Controller
 
             // Si l'utilisateur est associé à un article ou articleUser, refuser la suppression
             if ($userHasArticle || $userHasArticleUser) {
-                return response()->json(['ok' => false, 'message' => 'L\'utilisateur est associé à un article en tant qu\auteur ou a en a publié et ne peut pas être supprimé.']);
+                return response()->json(['ok' => false, 'message' => 'L\'utilisateur est associé à un article en tant qu\'auteur ou en a publié, et ne peut pas être supprimé.']);
             }
 
             // Supprimer l'utilisateur s'il n'est pas lié à un article ou à un articleUser

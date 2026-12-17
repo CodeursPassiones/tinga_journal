@@ -142,7 +142,7 @@ const AppModules = (function () {
         deleteTableItemSubmission: (btn, parent, item, url, warning) => {
             // SweetAlert2 pop up --- official docs reference: https://sweetalert2.github.io/
             AppModules.showAskAlert(
-                "Etes-vous sûr que vous voulez supprimer " +
+                "Êtes-vous sûr de vouloir supprimer " +
                     item +
                     "?" +
                     (warning ? " " + warning : "")

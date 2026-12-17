@@ -71,7 +71,7 @@ class IssueAdminController extends Controller
                 'title' => $request->input('title'),
             ]);
 
-            return response()->json(['message' => "Le numéro du {$issue->publication_date} a été ajouter avec succès", 'ok' => true]);
+            return response()->json(['message' => "Le numéro du {$issue->publication_date} a été ajouté avec succès", 'ok' => true]);
         } catch (\Exception $e) {
             return response()->json(['ok' => false, 'message' => $e->getMessage()]);
             // return response()->json(['ok' => false, 'message' => 'Une erreur s\'est produite. Veuillez réessayer.']);
@@ -98,7 +98,7 @@ class IssueAdminController extends Controller
                 'title' => $request->input('title'),
             ]);
 
-            return response()->json(['message' => 'Le Numéro  a été mis à jour avec succès', 'ok' => true]);
+            return response()->json(['message' => 'Le numéro a été mis à jour avec succès', 'ok' => true]);
         } catch (\Exception $e) {
             return response()->json(['ok' => false, 'message' => $e->getMessage()]);
 

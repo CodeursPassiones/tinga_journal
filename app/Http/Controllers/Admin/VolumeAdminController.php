@@ -75,7 +75,7 @@ class VolumeAdminController extends Controller
                 'journal_id' => $request->input('journal_id'),
             ]);
 
-            return response()->json(['message' => "Le volume du {$volume->year} a été ajouter avec succès", 'ok' => true]);
+            return response()->json(['message' => "Le volume du {$volume->year} a été ajouté avec succès", 'ok' => true]);
         } catch (ValidationException $e) {
             return response()->json(['ok' => false, 'message' => collect($e->errors())->flatten()->first()]);
         } catch (\Exception $e) {
@@ -100,7 +100,7 @@ class VolumeAdminController extends Controller
                 'year' => $request->input('year'),
             ]);
 
-            return response()->json(['message' => 'Le volume  a été mis à jour avec succès', 'ok' => true]);
+            return response()->json(['message' => 'Le volume a été mis à jour avec succès', 'ok' => true]);
         } catch (ValidationException $e) {
             return response()->json(['ok' => false, 'message' => collect($e->errors())->flatten()->first()]);
         } catch (\Exception $e) {

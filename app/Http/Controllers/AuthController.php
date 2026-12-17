@@ -66,7 +66,7 @@ class AuthController extends Controller
             } else {
                 // return back()->withErrors(['email' => '']);
 
-                return response()->json(['ok' => false, 'message' => 'Email ou password invalide.']);
+                return response()->json(['ok' => false, 'message' => 'Adresse e-mail ou mot de passe invalide.']);
             }
         } catch (\Exception $e) {
             // return response()->json(['ok' => false, 'message' => $e->getMessage()]);
